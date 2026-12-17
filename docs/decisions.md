@@ -16,3 +16,6 @@
 
 - Step 05 stores validated inbound payload fields as JSON on webhook events through an additive migration; previous records receive an empty JSON object.
 - Capture routes use simulated source contracts; authentication/signature validation is deferred until a production integration is authorized.
+
+- Step 06 uses a fixed UUID5 namespace and source plus internal event ID for a stable candidate lead ID; it is not a deduplication key across events/channels.
+- Unprefixed phone numbers are retained as digits without assuming a default country.

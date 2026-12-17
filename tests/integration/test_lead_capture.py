@@ -4,10 +4,12 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy.exc import OperationalError
 
 from app.main import app, get_session
 from app.repositories.database import build_engine, create_session_factory, initialize_database
 from app.repositories.models import AuditLog, LeadRecord, OutboundAction, WebhookEvent
+from app.repositories.supporting import WebhookEventRepository
 
 
 @pytest.fixture
@@ -90,3 +92,21 @@ def test_routes_docs_and_root_health(capture_client):
     paths = client.get("/openapi.json").json()["paths"]
     assert "/api/v1/webhooks/instagram" in paths
     assert "/api/v1/webhooks/website" in paths
+
+
+def test_database_failure_returns_safe_503_without_partial_event(capture_client, monkeypatch):
+    client, factory = capture_client
+
+    def fail_add(*_args, **_kwargs):
+        raise OperationalError("insert", {}, Exception("password=synthetic-secret"))
+
+    monkeypatch.setattr(WebhookEventRepository, "add", fail_add)
+    response = client.post(
+        "/api/v1/webhooks/instagram",
+        json={"sender_id": "synthetic", "message": "Please contact me"},
+    )
+    assert response.status_code == 503
+    assert "synthetic-secret" not in response.text
+    assert "password=" not in response.text
+    with factory() as session:
+        assert session.query(WebhookEvent).count() == 0

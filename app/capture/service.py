@@ -1,5 +1,7 @@
 from datetime import datetime, timezone
+from uuid import UUID
 
+from app.capture.normalization import normalize_instagram, normalize_website
 from app.capture.schemas import InstagramPayload, WebsitePayload
 from app.domain.enums import LeadSource
 from app.repositories.supporting import WebhookEventRepository
@@ -29,3 +31,18 @@ class CaptureService:
         event.received_at = datetime.now(timezone.utc)
         event.processing_status = "RECEIVED"
         return CaptureReceipt(event.id, source.value.lower())
+
+    def normalize_event(self, event_id: UUID):
+        event = self.webhooks.get(event_id)
+        if event is None:
+            raise LookupError(f"Captured event not found: {event_id}")
+        received_at = event.received_at
+        if received_at.tzinfo is None:
+            received_at = received_at.replace(tzinfo=timezone.utc)
+        if event.source == LeadSource.INSTAGRAM.value:
+            payload = InstagramPayload.model_validate(event.payload_json)
+            return normalize_instagram(payload, event.id, received_at)
+        if event.source == LeadSource.WEBSITE.value:
+            payload = WebsitePayload.model_validate(event.payload_json)
+            return normalize_website(payload, event.id, received_at)
+        raise ValueError(f"Unsupported captured event source: {event.source}")

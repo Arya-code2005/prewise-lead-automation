@@ -13,3 +13,7 @@
 - Capture contracts simulate channel formats; production provider authentication/signature checks are absent.
 - Database failure HTTP 503 behavior is implemented but lacks a dedicated endpoint failure injection test.
 - One Starlette HTTPX TestClient deprecation warning remains.
+
+- Phone normalization strips formatting but does not validate numbering plans or infer a country code.
+- UUID5 candidate lead IDs are stable per captured event and are not cross-channel identity resolution.
+- One non-blocking Starlette HTTPX TestClient deprecation warning remains.

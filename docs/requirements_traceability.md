@@ -16,3 +16,7 @@
 
 | Instagram/website capture | 05 | `app/capture/`, `app/main.py` | integration capture tests | Implemented; 43 tests pass, DB-failure injection remains untested |
 | Capture payload persistence and additive upgrade | 05 | webhook payload_json migration | legacy SQLite migration check | Verified; existing event retained and repeat init safe |
+
+| Step 06 channel normalization and cleaners | 06 | `app/capture/normalization.py` | normalization unit tests | Complete; 48-test suite passes |
+| Persisted-event normalization and failure handling | 06 | capture service/API | integration tests | Complete; malformed payload explicit; DB failure generic 503 |
+| Normalization docs and reports | 06 | `docs/normalization.md`, `reports/step_06/` | review | Complete |
