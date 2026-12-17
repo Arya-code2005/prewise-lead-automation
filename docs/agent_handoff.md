@@ -1,10 +1,10 @@
 # Agent Handoff
 
-- Current step: Step 08 implementation and documentation are complete; Step 09 has not started.
-- Implemented: offline FakeLLMClient, Gemini HTTPX adapter, provider factory, versioned qualification prompt, strict Pydantic extraction with bounded repair and typed failure result.
-- Latest verification: 79 passed, 0 failed, 1 Starlette/HTTPX deprecation warning; Ruff passed.
+- Current step: Step 09 qualification and clarification workflow complete; do not start Step 10 without separate authorization.
+- Implemented: Steps 01-08 remain intact. Step 09 adds captured-event qualification orchestration, deterministic completeness, bounded clarification, response merge/correction, safety review and explicit no-response closure.
+- Latest verification: 111 passed, 0 failed, 1 existing Starlette/HTTPX deprecation warning; Ruff passed.
 - Live Gemini smoke test: NOT RUN; LLM_API_KEY is absent, and no live call was authorized.
-- Limitations: provider behavior and request schema are mock-verified; live Gemini behavior remains unverified. Gemini schema uses a supported-subset converter, while Pydantic validation remains authoritative.
-- Contract changes: none; existing LLMClient protocol preserved.
+- Limitations: Live Gemini remains unverified; clarification templates are English-only; safety rules are phrase-based; no scheduler or stale in-progress claim recovery exists; SQLite concurrent-writer limits apply.
+- Contract changes: none; domain models, repository protocol and LLMClient protocol remain unchanged. Qualification history is recorded in activity/audit data.
 - Git commit not attempted.
-- Next action: user may run the synthetic live smoke command when ready; do not start Step 09 without authorization.
+- Next action: Step 10 remains unstarted and requires separate authorization. Latest Git checkpoint before this work was d5dde48; no commit was attempted.

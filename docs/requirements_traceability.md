@@ -33,3 +33,9 @@
 | Gemini-supported schema conversion: refs, null unions, enum, evidence required fields, Decimal as string | 08 | `app/adapters/llm/gemini_schema.py` | inspect actual outbound request body | Verified; Qualification Pydantic validation remains authoritative |
 | Provider errors, bounded retry/repair, metadata and secret sanitization | 08 | Gemini adapter and extraction service | mocked error matrix | Verified; 79 total tests pass |
 | Synthetic live smoke script | 08 | `scripts/smoke_test_llm.py` | manual authenticated invocation | Implemented; live call not authorized or run |
+
+| Captured event to persisted qualification with out-of-transaction LLM call | 09 | `app/services/qualification_workflow.py` | isolated SQLite workflow tests, separate writer during call | Verified; status and opt-out rechecked before commit |
+| Deterministic critical-field completeness | 09 | `app/services/qualification_policy.py` | unknown, missing and complete qualification cases | Verified; need, budget, timeline, decision-maker assumption documented |
+| Bounded clarification questions and response merge/correction | 09 | workflow service and v2 prompt | max-two, dedup, preserve facts, evidence-backed correction, exhaustion | Verified; no messages delivered |
+| No-response, opt-out and sensitive review paths | 09 | workflow/policy services | explicit expiration and safety tests | Verified; no scheduler; phrase detection limited |
+| Step 09 full regression and Ruff | 09 | `tests/integration/test_qualification_workflow.py` | full pytest and Ruff | 111 passed, 0 failed, 1 existing warning; Ruff passed |

@@ -27,3 +27,7 @@
 - One Starlette HTTPX TestClient deprecation warning remains.
 
 Step 08 verification: 79 tests pass; Ruff passes. The remaining Starlette/HTTPX TestClient deprecation warning is non-blocking. A live Gemini request was not sent because no LLM_API_KEY is configured and no paid call was authorized.
+
+Step 09 limitations: clarification templates are English-only; safety phrase matching is narrow and is not comprehensive Step 13 guardrail/privacy protection. Clarification expiration is an explicit method with no scheduler. A crash after committing QUALIFICATION_IN_PROGRESS can leave the event requiring manual recovery. SQLite concurrent-writer guarantees are not claimed.
+
+Step 09 verification: 111 passed, 0 failed; Ruff passed. One pre-existing Starlette/HTTPX TestClient deprecation warning remains.

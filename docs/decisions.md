@@ -25,3 +25,9 @@
 - Gemini uses the existing `generateContent` REST adapter with `x-goog-api-key`; credentials remain in headers and are never included in returned errors. A real provider failure does not switch to fake output.
 - Gemini response schema is derived from Qualification and sent in `generationConfig.responseJsonSchema`; the older `responseSchema` field is deprecated in the API reference. Local refs are inlined, optional unions encoded as nullable type arrays, and Decimal budget represented as a string to avoid JSON floating-point precision loss. Pydantic remains the authoritative validator.
 - Provider failures use bounded service retry/repair; authentication errors are terminal. Live provider verification requires a separately authorized API call.
+
+- Qualification uses two caller-owned transactions around extraction: claim/transition first, external LLM call with no DB write transaction, then status recheck and atomic apply.
+- Need, budget, timeline and decision-maker completeness is an engineering assumption pending product approval; no official Prewise policy was supplied.
+- Clarification templates are deterministic, English-only and capped at two questions per round; the default limit is two rounds, configurable through QUALIFICATION_MAX_CLARIFICATION_ROUNDS. No external delivery or scheduler is included.
+- A clarification response can replace a prior fact only when the new extraction provides evidence for that field; null extraction preserves prior knowledge. Qualification snapshots are retained in activity history without changing domain/database contracts.
+- Complete and exhausted leads remain QUALIFYING for Step 10; Step 09 never assigns a score. Extraction failures and sensitive events require human review; opt-out sets the opt-out flag and status.
