@@ -1,13 +1,12 @@
 # Architecture Decisions
 
-- Python target remains >=3.11, preferring 3.12; do not change it to accommodate local 3.15 beta.
-- LLM extracts information; deterministic Python code owns scoring and business rules.
-- External integrations use replaceable adapters; local operation should need no paid services.
-- Use FastAPI, Pydantic, SQLAlchemy, and SQLite as specified.
-- Use Pydantic v2 for transport-independent validated domain contracts and JSON Schema generation.
-- Keep unknown extracted information null; defaults may represent absence but never infer facts.
-- Keep LLM extraction separate from deterministic scoring, routing, state changes, and safety decisions.
-- Keep persistence models separate from domain models to prevent storage concerns leaking into contracts.
-- Use Python Protocol interfaces for repository, LLM, messaging, and calendar boundaries so implementations remain replaceable.
-- Freeze downstream contracts before implementation; a later change needs documented justification and regression tests.
-- Step 02 assumption: external interfaces are synchronous for the initial local workflow; async support requires a future documented contract decision.
+- Python target >=3.11, prefer 3.12.
+- LLM extraction is separate from deterministic scoring and business rules.
+- Pydantic domain contracts remain independent from persistence.
+- SQLAlchemy 2.x ORM records are separate from Pydantic domain models.
+- Repository operations flush but do not commit; caller owns atomic transaction boundaries. `session_scope` commits on success, rolls back on error, closes session.
+- SQLite is the local default; `create_all` initialization is idempotent but is not a migration system.
+- Qualification is stored as JSON-mode data and rehydrated through Pydantic JSON validation; score fields/signals/rubric are stored separately.
+- Narrow audit/error credential redaction is a persistence safeguard, not complete privacy protection.
+- Unique outbound action rows do not provide exactly-once external delivery.
+- SQLite is selected for local use; concurrent writes serialize.

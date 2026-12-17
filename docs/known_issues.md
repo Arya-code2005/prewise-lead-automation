@@ -1,6 +1,9 @@
-# Known Issues
+# Known Issues and Limitations
 
-- Non-blocking `StarletteDeprecationWarning` from Starlette's HTTPX TestClient integration appears during tests.
-- Browser favicon request returns HTTP 404; no favicon route is part of Step 02.
-- Adapter Protocols are synchronous by assumption and have no concrete implementations in this step.
-- No known Step 02 validation defects remain; 17 tests pass and Ruff passes.
+- Starlette HTTPX TestClient emits a non-blocking deprecation warning.
+- Favicon requests return HTTP 404; favicon support is not implemented.
+- Connection-pool cleanup lacks dedicated instrumentation testing; pytest fixtures dispose engines.
+- Not every combination of supporting-repository writes has dedicated atomicity coverage. Treat this as optional test debt.
+- Credential redaction only covers limited key/value and `sk-` patterns. Comprehensive privacy guardrails belong to Step 13; do not treat this as full privacy compliance.
+- SQLite serializes concurrent writes and may contend under load.
+- Database action idempotency uniqueness prevents duplicate rows, not duplicate external side effects or exactly-once delivery.

@@ -4,7 +4,7 @@
 |---|---|---|---:|---|---|
 | 01 | Project initialization and repository setup | COMPLETED | 100% | User reported 3 passed; static checks passed | e05d100 |
 | 02 | Architecture and domain contracts | COMPLETED | 100% | 17 passed, 0 failed, 1 warning; Ruff passed | Pending user local commit |
-| 03 | Database and repository layer | NOT_STARTED | 0% | Pending | — |
+| 03 | Database and repository layer | COMPLETED | 100% | 30 passed, 0 failed; Ruff passed (recorded Step 03B.2) | User local commit pending |
 | 04 | Lead status state machine | NOT_STARTED | 0% | Pending | — |
 | 05 | Instagram and website lead capture | NOT_STARTED | 0% | Pending | — |
 | 06 | Payload normalization | NOT_STARTED | 0% | Pending | — |
