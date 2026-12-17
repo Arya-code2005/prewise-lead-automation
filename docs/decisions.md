@@ -31,3 +31,8 @@
 - Clarification templates are deterministic, English-only and capped at two questions per round; the default limit is two rounds, configurable through QUALIFICATION_MAX_CLARIFICATION_ROUNDS. No external delivery or scheduler is included.
 - A clarification response can replace a prior fact only when the new extraction provides evidence for that field; null extraction preserves prior knowledge. Qualification snapshots are retained in activity history without changing domain/database contracts.
 - Complete and exhausted leads remain QUALIFYING for Step 10; Step 09 never assigns a score. Extraction failures and sensitive events require human review; opt-out sets the opt-out flag and status.
+
+- Step 10 scoring uses deterministic rubric `v1`, returning the existing `ScoreResult` contract. HOT requires a specific actionable need, evidenced near-term intent, and explicit budget or confirmed authority; otherwise a raw HOT score is conservatively WARM.
+- Confidence is an evidence-quality heuristic (0.35 base, 0.35 completeness, 0.30 evidence coverage, uncertainty/conflict deductions), not a probability. Confidence at or below 0.65 sets a human-review flag for downstream routing.
+- Score persistence, eligible QUALIFYING-to-SCORED transition, and scoring activity share one `session_scope` transaction. Qualification SHA-256 digest prevents duplicate scoring activity for an unchanged qualification and supports justified rescoring after a changed snapshot.
+- `qualification_v1` stays the default extraction prompt. `qualification_v2` is retained for Step 15 evaluation only; Step 10 does not alter extraction prompts.

@@ -39,3 +39,10 @@
 | Bounded clarification questions and response merge/correction | 09 | workflow service and v2 prompt | max-two, dedup, preserve facts, evidence-backed correction, exhaustion | Verified; no messages delivered |
 | No-response, opt-out and sensitive review paths | 09 | workflow/policy services | explicit expiration and safety tests | Verified; no scheduler; phrase detection limited |
 | Step 09 full regression and Ruff | 09 | `tests/integration/test_qualification_workflow.py` | full pytest and Ruff | 111 passed, 0 failed, 1 existing warning; Ruff passed |
+
+| Versioned deterministic scoring factors (10 points) | 10 | app/services/scoring_rubric.py | Parametrized/unit cases for factor points and missing values | Verified |
+| HOT/WARM/COLD thresholds and HOT eligibility override | 10 | app/services/scoring_engine.py | Boundary, HOT eligible and overridden cases | Verified |
+| Deterministic confidence, consistency and low-confidence review signal | 10 | app/services/scoring_engine.py | Evidence/conflict and low-confidence tests | Verified |
+| CRM score persistence, duplicate suppression, rescore and stale snapshot rejection | 10 | app/services/lead_scoring.py | Isolated SQLite integration suite | Verified |
+| Atomic score/status/activity and protected/safety paths | 10 | app/services/lead_scoring.py | Failure injection, opt-out, sensitive, injection, conflict cases | Verified |
+| Step 10 full regression and Ruff | 10 | tests/ | pytest: 139 passed, 0 failed, 1 existing warning; Ruff passed | Verified |

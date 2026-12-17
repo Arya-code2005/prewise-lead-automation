@@ -51,11 +51,7 @@ def make_service(factory, replies, max_rounds=2, client_class=FakeLLMClient):
             return next(self.outputs)
 
     client = SequenceClient(replies)
-    extraction = QualificationExtractionService(
-        client,
-        prompt_path="prompts/qualification_v2.txt",
-        prompt_version="v2",
-    )
+    extraction = QualificationExtractionService(client)
     return QualificationWorkflowService(factory, extraction, max_rounds), client
 
 
@@ -116,8 +112,8 @@ def test_success_persists_qualification_transition_evidence_and_audit(database):
         assert any(item.activity_type == "QUALIFICATION_PERSISTED" for item in history)
         saved = next(item for item in history if item.activity_type == "QUALIFICATION_PERSISTED")
         assert saved.metadata_json["model_id"] == "fake"
-        assert saved.metadata_json["prompt_version"] == "v2"
-        assert audit.model_identifier == "fake" and audit.prompt_version == "v2"
+        assert saved.metadata_json["prompt_version"] == "v1"
+        assert audit.model_identifier == "fake" and audit.prompt_version == "v1"
         assert row.classification is None
         assert session.query(OutboundAction).count() == 0
 
@@ -305,9 +301,7 @@ def test_extraction_context_contains_previous_qualification(database):
             {"timeline": "next month"},
         ]
     )
-    extraction = QualificationExtractionService(
-        raw, prompt_path="prompts/qualification_v2.txt", prompt_version="v2"
-    )
+    extraction = QualificationExtractionService(raw)
     service = QualificationWorkflowService(database, extraction)
     service.process_event(first_id)
     service.process_event(second_id)

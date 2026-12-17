@@ -31,3 +31,6 @@ Step 08 verification: 79 tests pass; Ruff passes. The remaining Starlette/HTTPX 
 Step 09 limitations: clarification templates are English-only; safety phrase matching is narrow and is not comprehensive Step 13 guardrail/privacy protection. Clarification expiration is an explicit method with no scheduler. A crash after committing QUALIFICATION_IN_PROGRESS can leave the event requiring manual recovery. SQLite concurrent-writer guarantees are not claimed.
 
 Step 09 verification: 111 passed, 0 failed; Ruff passed. One pre-existing Starlette/HTTPX TestClient deprecation warning remains.
+
+Step 10 limitations: scoring vocabulary and confidence are deterministic heuristics, not calibrated or independently evaluated; Steps 14–15 own evaluation. The supported-services catalogue is not defined, so need relevance uses a small action vocabulary and category text. HOT eligibility depends on evidence fields for near-term intent. Qualification stale-snapshot checking is transaction-local and does not claim cross-process optimistic locking on SQLite. Low confidence is stored in score signals/activity for later routing; Step 11 must honor it. `qualification_v2` remains reserved for Step 15, while `qualification_v1` remains default.
+Step 10 verification: 139 passed, 0 failed, 1 existing Starlette/HTTPX TestClient deprecation warning; Ruff passed.

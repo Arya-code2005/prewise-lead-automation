@@ -27,7 +27,7 @@ The default limit is two clarification rounds and can be configured with `QUALIF
 
 ## Customer response and correction handling
 
-A later captured event that resolves to a lead in `AWAITING_CLARIFICATION` transitions the lead to `QUALIFYING` and runs extraction with the prior qualification as context using prompt v2. Existing known values are preserved when the new extraction returns null. A changed value replaces the old value only when new evidence identifies that field; evidence for the corrected fact is retained. Activity history keeps the earlier qualification snapshot.
+A later captured event that resolves to a lead in `AWAITING_CLARIFICATION` transitions the lead to `QUALIFYING` and runs extraction with the prior qualification as context. The default prompt remains `qualification_v1`; context-specific preservation instructions are appended at runtime. `qualification_v2` is reserved for Step 15 evaluation. Existing known values are preserved when the new extraction returns null. A changed value replaces the old value only when new evidence identifies that field; evidence for the corrected fact is retained. Activity history keeps the earlier qualification snapshot.
 
 No-response closure is explicit through `expire_no_response(lead_id)`. It transitions `AWAITING_CLARIFICATION` to `QUALIFYING`, records still-missing fields, and marks the pending event. No background scheduler is included.
 
