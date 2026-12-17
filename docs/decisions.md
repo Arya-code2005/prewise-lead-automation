@@ -13,3 +13,6 @@
 
 - State changes use a status-conditional SQL update and activity insertion in the caller transaction; duplicate same-status requests are no-ops.
 - CLOSED permits only OPTED_OUT to preserve a later opt-out request; CLOSED and HANDED_OVER are excluded from automation.
+
+- Step 05 stores validated inbound payload fields as JSON on webhook events through an additive migration; previous records receive an empty JSON object.
+- Capture routes use simulated source contracts; authentication/signature validation is deferred until a production integration is authorized.

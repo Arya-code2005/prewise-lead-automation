@@ -1,6 +1,37 @@
-from fastapi import FastAPI
+from contextlib import asynccontextmanager
 
-app = FastAPI(title="Prewise Lead Automation")
+from fastapi import Depends, FastAPI, HTTPException
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from sqlalchemy.orm import Session
+
+from app.capture.schemas import InstagramPayload, WebsitePayload
+from app.capture.service import CaptureService
+from app.repositories.database import build_engine, create_session_factory, initialize_database
+from app.repositories.supporting import WebhookEventRepository
+
+engine = build_engine()
+SessionFactory = create_session_factory(engine)
+
+
+@asynccontextmanager
+async def lifespan(_app):
+    initialize_database(engine)
+    yield
+
+
+app = FastAPI(title="Prewise Lead Automation", lifespan=lifespan)
+
+
+def get_session():
+    session = SessionFactory()
+    try:
+        yield session
+    finally:
+        session.close()
+
+
+def get_capture_service(session: Session = Depends(get_session)) -> CaptureService:
+    return CaptureService(WebhookEventRepository(session))
 
 
 @app.get("/")
@@ -11,3 +42,35 @@ def root() -> dict[str, str]:
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "healthy", "service": "prewise-lead-automation"}
+
+
+@app.post("/api/v1/webhooks/instagram", status_code=202)
+def capture_instagram(
+    payload: InstagramPayload, service: CaptureService = Depends(get_capture_service)
+):
+    try:
+        receipt = service.capture_instagram(payload)
+        service.webhooks.session.commit()
+        return {"event_id": receipt.event_id, "source": receipt.source, "status": receipt.status}
+    except IntegrityError as exc:
+        service.webhooks.session.rollback()
+        raise HTTPException(status_code=409, detail="Event already received") from exc
+    except SQLAlchemyError as exc:
+        service.webhooks.session.rollback()
+        raise HTTPException(status_code=503, detail="Capture persistence unavailable") from exc
+
+
+@app.post("/api/v1/webhooks/website", status_code=202)
+def capture_website(
+    payload: WebsitePayload, service: CaptureService = Depends(get_capture_service)
+):
+    try:
+        receipt = service.capture_website(payload)
+        service.webhooks.session.commit()
+        return {"event_id": receipt.event_id, "source": receipt.source, "status": receipt.status}
+    except IntegrityError as exc:
+        service.webhooks.session.rollback()
+        raise HTTPException(status_code=409, detail="Event already received") from exc
+    except SQLAlchemyError as exc:
+        service.webhooks.session.rollback()
+        raise HTTPException(status_code=503, detail="Capture persistence unavailable") from exc

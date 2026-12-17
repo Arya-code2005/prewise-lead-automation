@@ -62,12 +62,17 @@ class WebhookEventRepository:
         self.session = session
 
     def add(
-        self, source: str, external_source_event_id: str | None, lead_id: UUID | None = None
+        self,
+        source: str,
+        external_source_event_id: str | None,
+        lead_id: UUID | None = None,
+        payload: dict | None = None,
     ) -> WebhookEvent:
         event = WebhookEvent(
             source=source,
             external_source_event_id=external_source_event_id,
             lead_id=str(lead_id) if lead_id else None,
+            payload_json=payload or {},
         )
         self.session.add(event)
         self.session.flush()

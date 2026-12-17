@@ -13,3 +13,6 @@
 | State machine and all later workflow | 04–18 | planned | not in scope | NOT_STARTED |
 
 | State transition policy/service | 04 | `app/domain/state_machine.py`, `app/services/lead_transition.py` | unit/integration tests | Implemented and verified; 37 suite tests pass |
+
+| Instagram/website capture | 05 | `app/capture/`, `app/main.py` | integration capture tests | Implemented; 43 tests pass, DB-failure injection remains untested |
+| Capture payload persistence and additive upgrade | 05 | webhook payload_json migration | legacy SQLite migration check | Verified; existing event retained and repeat init safe |

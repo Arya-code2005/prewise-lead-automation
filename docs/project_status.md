@@ -6,7 +6,7 @@
 | 02 | Architecture and domain contracts | COMPLETED | 100% | 17 passed, 0 failed, 1 warning; Ruff passed | Pending user local commit |
 | 03 | Database and repository layer | COMPLETED | 100% | 30 passed, 0 failed; Ruff passed (recorded Step 03B.2) | User local commit pending |
 | 04 | Lead status state machine | NOT_STARTED | 0% | Pending | — |
-| 05 | Instagram and website lead capture | NOT_STARTED | 0% | Pending | — |
+| 05 | Instagram and website lead capture | COMPLETED | 100% | 43 passed, 0 failed; Ruff passed | User commit pending |
 | 06 | Payload normalization | NOT_STARTED | 0% | Pending | — |
 | 07 | Deduplication and webhook idempotency | NOT_STARTED | 0% | Pending | — |
 | 08 | LLM provider integration and structured extraction | NOT_STARTED | 0% | Pending | — |

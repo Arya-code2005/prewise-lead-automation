@@ -3,7 +3,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator
 
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, inspect, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -37,6 +37,16 @@ def create_session_factory(engine: Engine) -> sessionmaker[Session]:
 
 def initialize_database(engine: Engine) -> None:
     Base.metadata.create_all(engine)
+    if "webhook_events" in inspect(engine).get_table_names():
+        columns = {column["name"] for column in inspect(engine).get_columns("webhook_events")}
+        if "payload_json" not in columns:
+            with engine.begin() as connection:
+                connection.execute(
+                    text(
+                        "ALTER TABLE webhook_events ADD COLUMN payload_json JSON "
+                        "NOT NULL DEFAULT '{}'"
+                    )
+                )
 
 
 @contextmanager

@@ -9,3 +9,7 @@
 - Database action idempotency uniqueness prevents duplicate rows, not duplicate external side effects or exactly-once delivery.
 
 - Step 04 concurrency uses conditional status updates; a dedicated simultaneous-writer race test remains optional coverage debt.
+
+- Capture contracts simulate channel formats; production provider authentication/signature checks are absent.
+- Database failure HTTP 503 behavior is implemented but lacks a dedicated endpoint failure injection test.
+- One Starlette HTTPX TestClient deprecation warning remains.
