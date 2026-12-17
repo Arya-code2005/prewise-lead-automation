@@ -7,10 +7,17 @@ from sqlalchemy.orm import Session
 from app.capture.resolution import IdentityResolutionService
 from app.capture.schemas import InstagramPayload, WebsitePayload
 from app.capture.service import CaptureService
+from app.config import load_project_env
 from app.repositories.database import build_engine, create_session_factory, initialize_database
 from app.repositories.supporting import WebhookEventRepository
 
-engine = build_engine()
+
+def _build_configured_engine():
+    load_project_env()
+    return build_engine()
+
+
+engine = _build_configured_engine()
 SessionFactory = create_session_factory(engine)
 
 

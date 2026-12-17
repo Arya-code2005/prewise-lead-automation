@@ -1,10 +1,12 @@
 import os
 
 from app.adapters.llm.clients import FakeLLMClient, GeminiLLMClient
+from app.config import load_project_env
 from app.domain.models import Qualification
 
 
 def create_llm_client(provider: str | None = None):
+    load_project_env()
     name = (provider or os.getenv("LLM_PROVIDER", "fake")).casefold()
     if name == "fake":
         return FakeLLMClient()

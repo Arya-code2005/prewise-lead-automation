@@ -1,6 +1,6 @@
 # LLM Integration
 
-`LLM_PROVIDER=fake` is the offline default. `gemini` selects the HTTPX Gemini `generateContent` adapter; missing credentials raise an explicit authentication error and never silently fall back. Set `LLM_MODEL`, `LLM_API_KEY`, `LLM_REQUEST_TIMEOUT` (default 20), `LLM_MAX_OUTPUT_TOKENS` (1024), `LLM_MAX_ATTEMPTS` (2, capped at 3), and `LLM_PROMPT_VERSION` (v1). Secrets belong in local `.env`, which is ignored.
+`LLM_PROVIDER=fake` is the offline default. `gemini` selects the HTTPX Gemini `generateContent` adapter; missing credentials raise an explicit authentication error and never silently fall back. Set `LLM_MODEL`, `LLM_API_KEY`, `LLM_REQUEST_TIMEOUT` (default 20), `LLM_MAX_OUTPUT_TOKENS` (1024), `LLM_MAX_ATTEMPTS` (2, capped at 3), and `LLM_PROMPT_VERSION` (v1). The shared configuration loader reads the project-root `.env` for the smoke script and FastAPI startup. Existing process environment variables take precedence over `.env`. The local `.env` is ignored by Git and is never overwritten by the application.
 
 `prompts/qualification_v1.txt` contains trusted extraction instructions. Customer data is sent separately as a JSON user content part. The client requests JSON output using the Qualification JSON Schema and the extraction service always validates locally with Pydantic. Invalid output gets bounded schema feedback repair; authentication errors stop immediately; provider/transient and rate-limit failures are bounded. Failures return `ExtractionResult(success=False, qualification=None, sanitized error_code)`. No score, route, status change, outbound action, or fabricated qualification is produced on failure.
 
@@ -16,7 +16,7 @@ Provider errors are sanitized: 401/403 become terminal authentication failures; 
 
 ## Live smoke test
 
-The script submits one synthetic inquiry and performs no CRM writes, messages, or bookings. It makes a real provider request and may incur usage charges. No live call was performed for this checkpoint. `LLM_API_KEY` is currently absent.
+The script submits one synthetic inquiry and performs no CRM writes, messages, or bookings. It makes a real provider request and may incur usage charges. It loads the project `.env` before checking for `LLM_API_KEY`; use explicit PowerShell variables when they should override `.env` values.
 
 PowerShell (after configuring `LLM_API_KEY`, `LLM_MODEL`, and `LLM_PROVIDER=gemini`):
 
@@ -38,6 +38,8 @@ export LLM_PROVIDER=gemini
 
 The script prints provider, model, prompt version, latency, token usage, and a validated success or sanitized failure. It never prints the API key.
 
+The user reports a successful live Gemini smoke test using explicitly configured PowerShell variables: model `gemini-3.5-flash-lite`, prompt v1, latency 5205.85 ms, 212 input tokens, 284 output tokens, and a valid `Qualification`. These are user-verified results, not a call executed by Codex.
+
 ## Verification and limitations
 
-Mocked provider matrix and request schema tests are part of the full suite: 79 passed, 0 failed; Ruff passed. Live Gemini behavior, model-specific schema acceptance, and real provider latency remain unverified until an authorized local smoke test. One existing Starlette/HTTPX TestClient deprecation warning remains outside the LLM adapter.
+The mocked provider matrix, request schema, environment loader, precedence, offline fake default, and smoke configuration tests are run with the full suite. Current Gemini live behavior was verified by the user as recorded above. One existing Starlette/HTTPX TestClient deprecation warning remains outside the LLM adapter.

@@ -1,5 +1,6 @@
 """Run one real Gemini qualification request using a synthetic inquiry."""
 
+import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -11,6 +12,7 @@ if str(ROOT) not in sys.path:
 
 from app.adapters.llm.errors import LLMError  # noqa: E402
 from app.adapters.llm.factory import create_llm_client  # noqa: E402
+from app.config import load_project_env  # noqa: E402
 from app.domain.enums import LeadSource  # noqa: E402
 from app.domain.models import Contact, NormalizedLead, Qualification  # noqa: E402
 from app.services.qualification_extraction import QualificationExtractionService  # noqa: E402
@@ -18,7 +20,8 @@ from app.services.qualification_extraction import QualificationExtractionService
 
 def main() -> int:
     """Send a synthetic request and print sanitized result metadata."""
-    if not __import__("os").getenv("LLM_API_KEY"):
+    load_project_env()
+    if not os.getenv("LLM_API_KEY"):
         print("Failure: LLM_API_KEY is not configured.")
         print("PowerShell: $env:LLM_API_KEY = '<your Gemini API key>'")
         print("Then run: .\\.venv\\Scripts\\python.exe scripts\\smoke_test_llm.py")
