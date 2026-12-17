@@ -30,6 +30,7 @@ from app.services.qualification_policy import (
     detect_safety_issue,
     questions_for_missing_fields,
 )
+from app.services.safety_actions import enforce_opt_out
 
 logger = logging.getLogger(__name__)
 
@@ -331,14 +332,18 @@ class QualificationWorkflowService:
                 )
 
             normalized = CaptureService(WebhookEventRepository(session)).normalize_event(event_id)
-            safety = detect_safety_issue(normalized.message)
+            safety = detect_safety_issue(
+                normalized.message, additional_untrusted_text=_untrusted_fields(normalized)
+            )
             if safety is not None:
                 if status in {LeadStatus.CLOSED, LeadStatus.HANDED_OVER} and safety != "opt_out":
                     event.processing_status = "QUALIFICATION_SKIPPED_PROTECTED"
                     return QualificationWorkflowResult(
                         event_id, lead_id, "PROTECTED_STATUS", status.value, duplicate=True
                     )
-                return self._apply_safety_issue(session, event, lead_row, event_id, lead_id, safety)
+                return self._apply_safety_issue(
+                    session, event, lead_row, event_id, lead_id, safety, normalized=normalized
+                )
 
             if status in {LeadStatus.CLOSED, LeadStatus.HANDED_OVER}:
                 event.processing_status = "QUALIFICATION_SKIPPED_PROTECTED"
@@ -549,11 +554,30 @@ class QualificationWorkflowService:
                     "qualification",
                     lead_id=lead_id,
                     correlation_ref=str(event_id),
+                    masked_input={
+                        "source": event.source,
+                        "event_id": event.id,
+                        "inquiry": normalized.message,
+                        "contact": normalized.contact.model_dump(),
+                        "form_fields": {
+                            key: normalized.metadata.get(key)
+                            for key in ("company", "location", "service_interest")
+                        },
+                    },
                     decision="EXTRACTION_FAILED_HUMAN_REVIEW",
                     model_identifier=result.model_id,
                     prompt_version=result.prompt_version,
                     latency_ms=result.latency_ms,
                     token_usage=result.token_usage,
+                    metadata={
+                        "workflow_stage": "qualification",
+                        "source": event.source,
+                        "event_id": event.id,
+                        "provider": getattr(self.extraction.client, "provider", "unknown"),
+                        "failure_category": result.failure_category,
+                        "attempt": result.attempts,
+                        "http_status": result.http_status,
+                    },
                 )
                 return QualificationWorkflowResult(
                     event_id,
@@ -593,24 +617,74 @@ class QualificationWorkflowService:
                 "qualification",
                 lead_id=lead_id,
                 correlation_ref=str(event_id),
+                masked_input={
+                    "source": event.source,
+                    "event_id": event.id,
+                    "inquiry": normalized.message,
+                    "contact": normalized.contact.model_dump(),
+                    "form_fields": {
+                        key: normalized.metadata.get(key)
+                        for key in ("company", "location", "service_interest")
+                    },
+                },
                 sanitized_model_output=qualification.model_dump(mode="json"),
                 decision="VALIDATED_QUALIFICATION",
                 model_identifier=result.model_id,
                 prompt_version=result.prompt_version,
                 latency_ms=result.latency_ms,
                 token_usage=result.token_usage,
+                metadata={
+                    "workflow_stage": "qualification",
+                    "source": event.source,
+                    "event_id": event.id,
+                    "provider": getattr(self.extraction.client, "provider", "unknown"),
+                    "uncertainty_flags": qualification.uncertainty_flags,
+                    "safety_signals": {
+                        "sensitive_category": qualification.sensitive_category.value,
+                        "injection_suspected": qualification.injection_suspected,
+                        "opt_out_requested": qualification.opt_out_requested,
+                    },
+                },
             )
 
-            safety = detect_safety_issue(normalized.message, qualification)
+            safety = detect_safety_issue(
+                normalized.message,
+                qualification,
+                additional_untrusted_text=_untrusted_fields(normalized),
+            )
             if safety is not None:
                 return self._apply_safety_issue(
-                    session, event, row, event_id, lead_id, safety, qualification, completeness
+                    session,
+                    event,
+                    row,
+                    event_id,
+                    lead_id,
+                    safety,
+                    qualification,
+                    completeness,
+                    normalized,
                 )
 
             if not completeness.missing_fields:
                 event.processing_status = "QUALIFICATION_COMPLETE"
                 event.processing_started_at = None
                 event.processed_at = datetime.now(timezone.utc)
+                AuditLogRepository(session).add(
+                    "qualification_decision",
+                    lead_id=lead_id,
+                    correlation_ref=str(event_id),
+                    decision="QUALIFICATION_COMPLETE",
+                    model_identifier=result.model_id,
+                    prompt_version=result.prompt_version,
+                    latency_ms=result.latency_ms,
+                    token_usage=result.token_usage,
+                    metadata={
+                        "workflow_stage": "qualification",
+                        "source": event.source,
+                        "event_id": event.id,
+                        "provider": getattr(self.extraction.client, "provider", "unknown"),
+                    },
+                )
                 return QualificationWorkflowResult(
                     event_id, lead_id, "QUALIFICATION_COMPLETE", status.value, qualification
                 )
@@ -649,6 +723,23 @@ class QualificationWorkflowService:
                         },
                     },
                 )
+                AuditLogRepository(session).add(
+                    "qualification_decision",
+                    lead_id=lead_id,
+                    correlation_ref=str(event_id),
+                    decision="CLARIFICATION_REQUIRED",
+                    model_identifier=result.model_id,
+                    prompt_version=result.prompt_version,
+                    latency_ms=result.latency_ms,
+                    token_usage=result.token_usage,
+                    metadata={
+                        "workflow_stage": "qualification",
+                        "source": event.source,
+                        "event_id": event.id,
+                        "missing_critical_fields": list(completeness.missing_fields),
+                        "question_fields": [question.field for question in questions[:2]],
+                    },
+                )
                 return QualificationWorkflowResult(
                     event_id,
                     lead_id,
@@ -675,6 +766,22 @@ class QualificationWorkflowService:
                     },
                 },
             )
+            AuditLogRepository(session).add(
+                "qualification_decision",
+                lead_id=lead_id,
+                correlation_ref=str(event_id),
+                decision="QUALIFICATION_EXHAUSTED",
+                model_identifier=result.model_id,
+                prompt_version=result.prompt_version,
+                latency_ms=result.latency_ms,
+                token_usage=result.token_usage,
+                metadata={
+                    "workflow_stage": "qualification",
+                    "source": event.source,
+                    "event_id": event.id,
+                    "missing_critical_fields": list(completeness.missing_fields),
+                },
+            )
             return QualificationWorkflowResult(
                 event_id,
                 lead_id,
@@ -694,26 +801,32 @@ class QualificationWorkflowService:
         safety: str,
         qualification: Qualification | None = None,
         completeness: QualificationCompleteness | None = None,
+        normalized: NormalizedLead | None = None,
     ) -> QualificationWorkflowResult:
         repository = SqlAlchemyLeadRepository(session)
         status = LeadStatus(row.status)
         if safety == "opt_out":
-            row.opted_out = True
             target = LeadStatus.OPTED_OUT
             event.processing_status = "OPTED_OUT"
             activity_type = "OPT_OUT_REQUESTED"
             outcome = "OPT_OUT"
+            enforce_opt_out(
+                session,
+                row,
+                "Customer requested opt-out; automated outreach stopped",
+                "qualification_service",
+            )
         else:
             target = LeadStatus.HANDED_OVER
             event.processing_status = "HUMAN_REVIEW_REQUIRED"
             activity_type = "HUMAN_REVIEW_REQUIRED"
             outcome = "HUMAN_REVIEW_REQUIRED"
 
-        can_transition = status not in {
+        can_transition = safety != "opt_out" and status not in {
             LeadStatus.CLOSED,
             LeadStatus.HANDED_OVER,
             LeadStatus.OPTED_OUT,
-        } or (safety == "opt_out" and status in {LeadStatus.CLOSED, LeadStatus.HANDED_OVER})
+        }
         if can_transition:
             LeadTransitionService(session).transition(
                 lead_id, target, f"Deterministic safety check: {safety}", "qualification_service"
@@ -737,13 +850,47 @@ class QualificationWorkflowService:
                 },
             },
         )
+        if safety != "opt_out":
+            ErrorQueueRepository(session).add(
+                "HUMAN_REVIEW",
+                safety,
+                "Safety policy requires human review; automated workflow stopped",
+                lead_id=lead_id,
+                event_id=event_id,
+                recovery_metadata={"workflow_stage": "qualification_safety", "reason": safety},
+                failure_status="HUMAN_REVIEW",
+            )
+        AuditLogRepository(session).add(
+            "safety_decision",
+            lead_id=lead_id,
+            correlation_ref=str(event_id),
+            masked_input={
+                "source": event.source,
+                "event_id": event.id,
+                "inquiry": normalized.message if normalized else None,
+                "contact": normalized.contact.model_dump() if normalized else None,
+                "form_fields": {
+                    key: normalized.metadata.get(key)
+                    for key in ("company", "location", "service_interest")
+                }
+                if normalized
+                else None,
+            },
+            decision="OPT_OUT" if safety == "opt_out" else "HUMAN_REVIEW_REQUIRED",
+            metadata={
+                "workflow_stage": "qualification_safety",
+                "safety_signal": safety,
+                "event_status": event.processing_status,
+                "lead_status": row.status,
+            },
+        )
         event.processed_at = datetime.now(timezone.utc)
         event.processing_started_at = None
         return QualificationWorkflowResult(
             event_id,
             lead_id,
             outcome,
-            target.value if can_transition else status.value,
+            row.status,
             qualification,
             tuple(completeness.missing_fields) if completeness else (),
             human_review_required=safety != "opt_out",
@@ -832,3 +979,15 @@ def merge_evidence(
     for item in incoming.evidence:
         by_field[item.field_name] = item
     return [item.model_dump() for item in by_field.values()]
+
+
+def _untrusted_fields(lead: NormalizedLead) -> tuple[str, ...]:
+    contact_values = tuple(
+        value for value in lead.contact.model_dump().values() if isinstance(value, str)
+    )
+    metadata_values = tuple(
+        value
+        for key in ("company", "location", "service_interest")
+        if isinstance((value := lead.metadata.get(key)), str)
+    )
+    return contact_values + metadata_values

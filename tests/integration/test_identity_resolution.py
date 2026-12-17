@@ -11,7 +11,14 @@ from app.repositories.database import (
     initialize_database,
     session_scope,
 )
-from app.repositories.models import ActivityRecord, LeadIdentity, LeadRecord, WebhookEvent
+from app.repositories.models import (
+    ActivityRecord,
+    AuditLog,
+    ErrorQueueRecord,
+    LeadIdentity,
+    LeadRecord,
+    WebhookEvent,
+)
 
 
 @pytest.fixture
@@ -142,6 +149,13 @@ def test_conflicting_email_phone_persists_review_and_replay_is_safe(db):
         assert stored.processing_status == "IDENTITY_CONFLICT"
         assert "HUMAN_REVIEW_REQUIRED" in stored.error_details
         assert session.query(ActivityRecord).count() == 0
+        review = session.query(ErrorQueueRecord).filter_by(event_id=incoming.id).one()
+        assert review.failure_status == "HUMAN_REVIEW"
+        assert review.error_code == "identity_conflict"
+        audits = session.query(AuditLog).all()
+        assert audits, [(item.correlation_ref, item.operation) for item in audits]
+        audit = session.query(AuditLog).filter_by(correlation_ref=incoming.id).one()
+        assert audit.decision == "HUMAN_REVIEW_REQUIRED"
 
 
 @pytest.mark.parametrize(

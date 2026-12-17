@@ -178,6 +178,7 @@ class AuditLog(Base):
     prompt_version: Mapped[str | None] = mapped_column(String(128))
     latency_ms: Mapped[float | None] = mapped_column()
     token_usage: Mapped[dict | None] = mapped_column(JSON)
+    metadata_json: Mapped[dict | None] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=now_utc, nullable=False
     )

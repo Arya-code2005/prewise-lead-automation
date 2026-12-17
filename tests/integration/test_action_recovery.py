@@ -122,9 +122,8 @@ def test_optout_before_retry_skips_and_pending_unknown_outcome_escalates(recover
     skipped = service.retry_action(failed.action_id)
     assert skipped.outcome == "ACTION_SKIPPED"
     with recovery_db() as session:
-        assert (
-            session.query(OutboundAction).filter_by(lead_id=str(lead_id)).one().status == "SKIPPED"
-        )
+        skipped_action = session.query(OutboundAction).filter_by(lead_id=str(lead_id)).one()
+        assert skipped_action.status == "SKIPPED"
         assert (
             session.query(ErrorQueueRecord)
             .filter_by(action_id=str(failed.action_id), failure_status="HUMAN_REVIEW")

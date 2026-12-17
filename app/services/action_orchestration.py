@@ -26,11 +26,12 @@ from app.repositories.models import (
     OutboundAction,
     WebhookEvent,
 )
-from app.repositories.supporting import ErrorQueueRepository
+from app.repositories.supporting import AuditLogRepository, ErrorQueueRepository
 from app.services.lead_transition import LeadTransitionService
-from app.services.message_templates import RenderedMessage
+from app.services.message_templates import RenderedMessage, validate_rendered_message
 from app.services.retry_policy import RetryPolicy
 from app.services.routing import route_lead
+from app.services.safety_actions import enforce_opt_out
 
 _MESSAGE_TYPES = {
     "clarification": "MESSAGE_CLARIFICATION",
@@ -121,7 +122,48 @@ class ActionOrchestrationService:
                     },
                 },
             )
+            AuditLogRepository(session).add(
+                "routing",
+                lead_id=decision.lead_id,
+                correlation_ref=str(event_id) if event_id else None,
+                decision=decision.reason,
+                action=decision.route.value,
+                metadata={
+                    "workflow_stage": "routing",
+                    "source": row.source,
+                    "event_id": str(event_id) if event_id else None,
+                    "route": decision.route.value,
+                    "reason": decision.reason,
+                    "requires_human_review": decision.requires_human_review,
+                    "classification": row.classification,
+                    "numeric_score": row.numeric_score,
+                    "confidence": row.confidence,
+                    "rubric_version": row.rubric_version,
+                },
+            )
             if decision.requires_human_review:
+                existing_review = session.scalar(
+                    select(ErrorQueueRecord.id).where(
+                        ErrorQueueRecord.operation_type == "HUMAN_REVIEW",
+                        ErrorQueueRecord.lead_id == str(decision.lead_id),
+                        ErrorQueueRecord.event_id == (str(event_id) if event_id else None),
+                        ErrorQueueRecord.failure_status == "HUMAN_REVIEW",
+                    )
+                )
+                if existing_review is None:
+                    ErrorQueueRepository(session).add(
+                        "HUMAN_REVIEW",
+                        decision.route.value.casefold(),
+                        decision.reason,
+                        lead_id=decision.lead_id,
+                        event_id=event_id,
+                        recovery_metadata={
+                            "workflow_stage": "routing",
+                            "route": decision.route.value,
+                            "reason": decision.reason,
+                        },
+                        failure_status="HUMAN_REVIEW",
+                    )
                 self._handover_if_allowed(session, row, decision.reason)
 
     def available_slots(self) -> list[datetime]:
@@ -153,6 +195,7 @@ class ActionOrchestrationService:
         *,
         extra: dict | None = None,
     ) -> ActionResult:
+        validate_rendered_message(rendered)
         message_type = _MESSAGE_TYPES[rendered.kind]
         route_type = _MESSAGE_ROUTES[rendered.kind]
         scope = str(event_id) if event_id else "workflow"
@@ -924,6 +967,29 @@ class ActionOrchestrationService:
                 },
             )
         )
+        payload = ActionOrchestrationService._action_payload(action) or {}
+        event_id = ActionOrchestrationService._event_id_for_action(action, payload)
+        lead = session.get(LeadRecord, str(lead_id))
+        AuditLogRepository(session).add(
+            "outbound_action",
+            lead_id=lead_id,
+            correlation_ref=str(event_id) if event_id else action.idempotency_key,
+            decision=action.error,
+            action=result,
+            metadata={
+                "workflow_stage": (
+                    "action_recovery" if action.attempt_count > 1 else "action_execution"
+                ),
+                "source": lead.source if lead else None,
+                "event_id": str(event_id) if event_id else None,
+                "action_id": action.id,
+                "action_type": action.action_type,
+                "idempotency_key": action.idempotency_key,
+                "action_outcome": result,
+                "attempt_count": action.attempt_count,
+                "external_reference": action.external_reference,
+            },
+        )
 
     @staticmethod
     def _handover_if_allowed(session: Session, row: LeadRecord | None, reason: str) -> None:
@@ -945,12 +1011,7 @@ class ActionOrchestrationService:
     def _mark_opted_out(session: Session, row: LeadRecord | None, reason: str) -> None:
         if row is None:
             return
-        row.opted_out = True
-        status = LeadStatus(row.status)
-        if status != LeadStatus.OPTED_OUT and can_transition(status, LeadStatus.OPTED_OUT):
-            LeadTransitionService(session).transition(
-                UUID(row.id), LeadStatus.OPTED_OUT, reason, "action_orchestrator"
-            )
+        enforce_opt_out(session, row, reason, "action_orchestrator")
 
     @staticmethod
     def _slot_was_offered(session: Session, lead_id: UUID, slot: datetime) -> bool:

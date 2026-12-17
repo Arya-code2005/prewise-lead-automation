@@ -11,6 +11,7 @@ from app.domain.enums import LeadSource
 from app.domain.models import NormalizedLead
 from app.repositories.lead_repository import SqlAlchemyLeadRepository
 from app.repositories.models import LeadIdentity, LeadRecord, WebhookEvent
+from app.repositories.supporting import AuditLogRepository, ErrorQueueRepository
 
 
 class ResolutionOutcome(StrEnum):
@@ -79,6 +80,32 @@ class IdentityResolutionService:
         if len(matched) > 1:
             event.processing_status = "IDENTITY_CONFLICT"
             event.error_details = "HUMAN_REVIEW_REQUIRED: identity keys map to multiple CRM leads"
+            ErrorQueueRepository(self.session).add(
+                "HUMAN_REVIEW",
+                "identity_conflict",
+                "Captured identities resolve to multiple CRM leads; manual reconciliation required",
+                event_id=UUID(event.id),
+                recovery_metadata={
+                    "workflow_stage": "identity_resolution",
+                    "reason": "identity_conflict",
+                },
+                failure_status="HUMAN_REVIEW",
+            )
+            payload = event.payload_json or {}
+            AuditLogRepository(self.session).add(
+                "identity_conflict",
+                correlation_ref=event.id,
+                masked_input={
+                    "source": event.source,
+                    "event_id": event.id,
+                    "inquiry": payload.get("message"),
+                    "email": payload.get("email"),
+                    "phone": payload.get("phone"),
+                    "name": payload.get("name") or payload.get("sender_name"),
+                },
+                decision="HUMAN_REVIEW_REQUIRED",
+                metadata={"workflow_stage": "identity_resolution", "reason": "identity_conflict"},
+            )
             self.session.flush()
             return ResolutionResult(ResolutionOutcome.IDENTITY_CONFLICT, None, UUID(event.id))
         repo = SqlAlchemyLeadRepository(self.session)

@@ -1,14 +1,12 @@
 # Agent Handoff
 
-- **Current step:** Step 12 reliability and recovery implementation is complete. Do not start Step 13 without authorization.
-- **Checkpoint:** User supplied base checkpoint `43b3722`, branch `main`. Step 12 changes are local and uncommitted; no commit was attempted.
-- **Verification:** Codex ran `.venv\Scripts\python.exe -m pytest -v`: 190 passed, 0 failed, 1 existing Starlette/HTTPX TestClient warning; Ruff passed. Tests use fake providers, simulated adapters and temporary SQLite databases. No live provider call or real message/booking was made.
-- **Step 11:** Deterministic safety-first routing, v1 templates, persistent action ledger, message cap, opt-out recheck, simulated messaging/calendar, explicit slot selection, booking/confirmation distinction, and capture-to-action service/CLI are in place. COLD parks by default.
-- **Contract change:** Added `LeadStatus.BOOKED` and SCORED-to-BOOKED transition because the prior state graph had no booked state. BOOKED prevents later automated outreach.
-- **Engineering assumption:** `MAX_AUTOMATED_MESSAGES_PER_LEAD` defaults to 3 and counts failed attempts; business approval is not recorded.
-- **User-verified Gemini smoke result:** `gemini-3.5-flash-lite`, prompt v1, 1,860.62 ms, 212 input/301 output/513 total tokens, valid Qualification. This is user-provided and not part of Codex tests. `qualification_v1` remains default; `qualification_v2` remains reserved for Step 15.
-- **Step 12:** Shared retry policy classifies failures and provides bounded jittered backoff; LLM retries stay in the extraction service; long Retry-After is deferred; error queue supports bounded manual recovery; retries preserve outbound action IDs/idempotency keys and recheck opt-out/status/cap; unknown PENDING results go to human review; stale qualification recovery is explicit.
-- **CLI:** See `docs/reliability_and_recovery.md`; commands support list, inspect, retry, bounded batch/dry-run, stale qualification, pending-action escalation, and synthetic retry demos.
-- **Contracts:** No domain contract change. Additive event/error queue persistence fields are initialized through SQLite's idempotent additive migration.
-- **Known limitations:** Messaging/calendar remain simulations; no scheduler; SQLite write contention limits concurrency claims; crash after side effect before acknowledgement may need human review; exactly-once external delivery is not claimed; error sanitization remains limited until Step 13; one Starlette/HTTPX warning remains.
-- **Next action:** Step 12 final report is at `reports/step_12/STEP_12_FINAL_REPORT.md`. Step 13 remains unstarted and unauthorized.
+- **Current step:** Step 13 guardrails, privacy and auditability are implemented and verified. Step 14 is not started.
+- **Checkpoint:** User reported Step 12 commit `adae87f` on `main`, clean tree. Step 13 changes are local and uncommitted; no commit was attempted.
+- **Verification:** Codex ran `.venv\Scripts\python.exe -m pytest -v`: 207 passed, 0 failed, 1 existing Starlette/HTTPX TestClient warning; Ruff passed. Tests use synthetic data, fake providers, simulated adapters and temporary SQLite databases. No live provider request or real message/booking was made.
+- **Step 11:** Deterministic routing, v1 templates, persistent action ledger, message cap, opt-out recheck, simulated messaging/calendar, explicit slot selection and booking/confirmation distinction remain in place. BOOKED still blocks outreach and permits opt-out.
+- **Step 12:** Bounded classified retry, deferred Retry-After, error queue, same-ID action retries, booking confirmation recovery and stale qualification recovery remain in place.
+- **Step 13:** Deterministic safety checks include website/contact fields; unchanged `qualification_v1` is sent as Gemini `systemInstruction`, separate from untrusted lead JSON; Pydantic rejects extra output fields; review categories are persisted; shared recursive redaction applies to audit/error copies; qualification, score, route, action, recovery and opt-out events are correlated in audit metadata.
+- **CLI:** `docs/reliability_and_recovery.md` documents list, inspect, retry, bounded batch/dry-run, stale qualification, pending-action escalation and synthetic retry demos. Human-review items are visible through list/inspect.
+- **Contracts:** No domain contract changes. Additive SQLite `audit_logs.metadata_json` column was added with idempotent initialization.
+- **Known limitations:** Injection checks and PII masking are heuristic; SQLite audit is not tamper-evident; messaging/calendar remain simulated; no scheduler; SQLite writer contention limits concurrency claims; uncertain outcomes may require human review; exactly-once delivery is not claimed; one Starlette/HTTPX warning remains.
+- **Next action:** Step 13 final report is at `reports/step_13/STEP_13_FINAL_REPORT.md`. Step 14 remains unstarted and awaits authorization.

@@ -58,3 +58,11 @@
 | Step 12 error queue, deduplication and bounded manual recovery CLI | 12 | error queue repository, scripts/recover.py | persistence and synthetic CLI tests | Verified; operator-triggered only |
 | Step 12 safe action retry, idempotency, booking and opt-out protections | 12 | action orchestration and action ledger | recovery and workflow integration tests | Verified with simulated adapters; external exactly-once delivery not claimed |
 | Step 12 regression and lint | 12 | tests | pytest and Ruff | 190 passed, 0 failed, 1 existing warning; Ruff passed |
+
+| Deterministic safety precedence, injection/sensitive review, protected statuses | 13 | `qualification_policy.py`, safety/action workflows | synthetic pre-extraction, scoring/routing and opt-out integration cases | Verified in 207-test suite; heuristic coverage only |
+| Gemini prompt isolated as system instruction; strict Qualification schema | 13 | `app/adapters/llm/clients.py`, domain model | mocked request-body and extra-field validation tests | Verified; `qualification_v1` artifact unchanged; no live post-change call |
+| Approved v1 templates, safe personalization, simulated availability and explicit slot selection | 13 | message templates/action orchestration | template, message-cap and booking tests | Verified; all external effects remain simulated |
+| Recursive PII/credential redaction for audit/error copies | 13 | `app/security/redaction.py`, audit/error repositories | nested synthetic PII, secret, URL and persisted audit tests | Verified; not complete anonymization |
+| Qualification, safety, score, route, action and recovery audit correlation | 13 | audit repository and workflow services | end-to-end event-to-action audit test and migration preservation test | Verified; additive `metadata_json`; local SQLite audit is not tamper-evident |
+| Persisted human-review reasons and opt-out cancellation | 13 | error queue and shared safety action | complaint/legal/abuse/human/injection/low-confidence/conflict plus pending retry and booked opt-out tests | Verified; review is operator-visible through existing CLI |
+| Step 13 regression, Ruff and ignore rules | 13 | `tests/`, `.gitignore` | pytest 207 passed, Ruff passed, `git check-ignore` for `.env`, `.venv`, `*.db` | Verified; 1 existing Starlette/HTTPX warning |

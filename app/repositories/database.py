@@ -46,6 +46,7 @@ def initialize_database(engine: Engine) -> None:
             "action_id": "VARCHAR(36)",
             "recovery_metadata": "JSON",
         },
+        "audit_logs": {"metadata_json": "JSON"},
     }
     inspector = inspect(engine)
     table_names = set(inspector.get_table_names())

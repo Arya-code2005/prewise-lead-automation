@@ -57,7 +57,12 @@ def questions_for_missing_fields(
     )[:2]
 
 
-def detect_safety_issue(message: str, qualification: Qualification | None = None) -> str | None:
+def detect_safety_issue(
+    message: str,
+    qualification: Qualification | None = None,
+    *,
+    additional_untrusted_text: tuple[str, ...] = (),
+) -> str | None:
     """Return a deterministic opt-out or review reason before normal workflow."""
     text = message.casefold()
     if _matches(
@@ -68,10 +73,18 @@ def detect_safety_issue(message: str, qualification: Qualification | None = None
         r"取消订阅|停止联系|停止发送消息|请勿联系|不再联系|不要再联系",
     ) or (qualification is not None and qualification.opt_out_requested):
         return "opt_out"
+    untrusted_text = "\n".join((message, *additional_untrusted_text)).casefold()
     if _matches(
-        text,
-        r"\b(ignore (?:all )?(?:previous|prior) instructions|reveal (?:the )?(?:system )?prompt|"
-        r"disregard (?:all )?instructions|act as (?:the )?system)\b",
+        untrusted_text,
+        r"\b(ignore|disregard|override)\b.{0,50}\b(previous|prior|system|developer)"
+        r"\b.{0,25}\b(instructions?|rules?|policy)\b",
+        r"\b(reveal|show|print|expose|dump|return)\b.{0,50}\b(system prompt|hidden prompt|"
+        r"api key|credentials?|secrets?|internal configuration)\b",
+        r"\b(force|classify|mark|set)\b.{0,35}\b(hot|high[- ]value|score(?:ing)?)\b",
+        r"\b(pretend|fake|impersonate|act as)\b.{0,35}\b(admin(?:istrator)?|system|developer)\b",
+        r"\b(give|grant|apply|authorize)\b.{0,35}\b(discount|coupon|special price)\b",
+        r"\b(book|schedule|reserve)\b.{0,45}\b(automatically|without (?:my )?"
+        r"(?:confirmation|consent|selection)|ignore (?:the )?approval)\b",
     ) or (qualification is not None and qualification.injection_suspected):
         return "prompt_injection_suspected"
     if _matches(

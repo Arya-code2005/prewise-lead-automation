@@ -126,6 +126,22 @@ def test_hot_workflow_booking_replay_and_confirmation_failure_are_distinct(workf
     with workflow_db() as session:
         row = session.get(LeadRecord, str(first.lead_id))
         assert row.status == LeadStatus.OPTED_OUT.value and row.opted_out
+        assert (
+            session.query(OutboundAction)
+            .filter_by(lead_id=str(first.lead_id), action_type="CALENDAR_BOOKING", status="SUCCESS")
+            .count()
+            == 1
+        )
+        assert (
+            session.query(OutboundAction)
+            .filter_by(
+                lead_id=str(first.lead_id),
+                action_type="MESSAGE_BOOKING_CONFIRMATION",
+                status="SUCCESS",
+            )
+            .count()
+            == 1
+        )
 
 
 def test_workflow_delivers_clarification_once_and_warm_followup_once(workflow_db):

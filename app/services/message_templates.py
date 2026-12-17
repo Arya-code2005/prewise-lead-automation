@@ -5,11 +5,18 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 
 from app.domain.models import Contact, Qualification
+from app.security.redaction import redact
 
 TEMPLATE_VERSION = "v1"
 _UNSAFE_PERSONALIZATION = re.compile(
     r"(?i)(ignore (?:all )?(?:previous|prior) instructions|system prompt|"
-    r"reveal (?:the )?(?:system )?prompt|act as (?:the )?system|api[_-]?key|password)"
+    r"reveal (?:the )?(?:system )?prompt|act as (?:the )?system|api[_-]?key|password|"
+    r"\b(?:token|credential|secret|authorization|bearer)\b|"
+    r"(?:\$\s?\d|\b\d+(?:\.\d{1,2})?\s?(?:usd|eur|gbp|inr)\b)|"
+    r"\b(?:discount|coupon|guarantee[ds]?|promise[ds]?|100% results|double your|increase .* by)\b|"
+    r"\b(?:score|confidence|hot lead|system instruction|developer instruction)\b|"
+    r"\b(?:book|schedule|reserve)\b.{0,40}\b(?:automatically|without (?:my )?"
+    r"(?:confirmation|consent|selection))\b)"
 )
 
 
@@ -18,6 +25,23 @@ class RenderedMessage:
     kind: str
     version: str
     content: str
+
+
+def validate_rendered_message(message: RenderedMessage) -> None:
+    """Reject unsupported or unsafe message renderings before action reservation."""
+    allowed = {
+        "clarification",
+        "hot_invitation",
+        "warm_followup",
+        "cold_nurture",
+        "consultation_confirmation",
+    }
+    if not isinstance(message, RenderedMessage):
+        raise ValueError("Outbound messages must use a versioned approved template")
+    if message.version != TEMPLATE_VERSION or message.kind not in allowed:
+        raise ValueError("Outbound message template version or kind is not approved")
+    if not message.content.strip() or _UNSAFE_PERSONALIZATION.search(message.content):
+        raise ValueError("Outbound message contains unsafe content")
 
 
 def clarification_message(questions: tuple[str, ...] | list[str]) -> RenderedMessage:
@@ -90,6 +114,8 @@ def _safe_fact(value: str | None) -> str | None:
         return None
     clean = " ".join("".join(char for char in value if char.isprintable()).split())
     if not clean or len(clean) > 100 or _UNSAFE_PERSONALIZATION.search(clean):
+        return None
+    if redact(clean) != clean:
         return None
     return clean
 

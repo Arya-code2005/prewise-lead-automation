@@ -1,4 +1,3 @@
-import re
 from datetime import datetime
 from uuid import UUID
 
@@ -13,19 +12,7 @@ from app.repositories.models import (
     OutboundAction,
     WebhookEvent,
 )
-
-
-def _redact(value):
-    if isinstance(value, str):
-        value = re.sub(
-            r"(?i)(api[_-]?key|token|password|secret)\s*[:=]\s*[^\s,;]+", r"\1=[REDACTED]", value
-        )
-        return re.sub(r"\bsk-[A-Za-z0-9_-]{8,}\b", "[REDACTED_CREDENTIAL]", value)
-    if isinstance(value, dict):
-        return {key: _redact(item) for key, item in value.items()}
-    if isinstance(value, list):
-        return [_redact(item) for item in value]
-    return value
+from app.security.redaction import redact
 
 
 class IdentityRepository:
@@ -143,10 +130,10 @@ class ErrorQueueRepository:
             existing.attempt_count = max(existing.attempt_count, attempt_count)
             existing.max_attempts = max_attempts
             existing.retry_eligible_at = retry_eligible_at
-            existing.recovery_metadata = _redact(recovery_metadata)
+            existing.recovery_metadata = redact(recovery_metadata)
             existing.failure_status = failure_status
             existing.error_code = error_code
-            existing.description = _redact(description[:2000])
+            existing.description = redact(description[:2000])
             self.session.flush()
             return existing
         row = ErrorQueueRecord(
@@ -155,11 +142,11 @@ class ErrorQueueRepository:
             action_id=str(action_id) if action_id else None,
             operation_type=operation_type,
             error_code=error_code,
-            description=_redact(description[:2000]),
+            description=redact(description[:2000]),
             attempt_count=attempt_count,
             max_attempts=max_attempts,
             retry_eligible_at=retry_eligible_at,
-            recovery_metadata=_redact(recovery_metadata),
+            recovery_metadata=redact(recovery_metadata),
             failure_status=failure_status,
         )
         self.session.add(row)
@@ -226,19 +213,21 @@ class AuditLogRepository:
         prompt_version: str | None = None,
         latency_ms: float | None = None,
         token_usage: dict | None = None,
+        metadata: dict | None = None,
     ) -> AuditLog:
         row = AuditLog(
             lead_id=str(lead_id) if lead_id else None,
             correlation_ref=correlation_ref,
             operation=operation,
-            masked_input=_redact(masked_input),
-            sanitized_model_output=_redact(sanitized_model_output),
-            decision=decision,
-            action=action,
-            model_identifier=model_identifier,
-            prompt_version=prompt_version,
+            masked_input=redact(masked_input),
+            sanitized_model_output=redact(sanitized_model_output),
+            decision=redact(decision),
+            action=redact(action),
+            model_identifier=redact(model_identifier),
+            prompt_version=redact(prompt_version),
             latency_ms=latency_ms,
-            token_usage=token_usage,
+            token_usage=redact(token_usage),
+            metadata_json=redact(metadata),
         )
         self.session.add(row)
         self.session.flush()

@@ -109,7 +109,11 @@ def test_success_persists_qualification_transition_evidence_and_audit(database):
         row = session.get(LeadRecord, str(result.lead_id))
         persisted = SqlAlchemyLeadRepository(session).get_qualification(result.lead_id)
         history = session.query(ActivityRecord).filter_by(lead_id=row.id).all()
-        audit = session.query(AuditLog).filter_by(correlation_ref=str(event_id)).one()
+        audit = (
+            session.query(AuditLog)
+            .filter_by(correlation_ref=str(event_id), operation="qualification")
+            .one()
+        )
         assert row.status == "QUALIFYING" and persisted.budget_amount == Decimal("2500.00")
         assert len(persisted.evidence) == 4
         assert any(item.activity_type == "STATUS_CHANGED" for item in history)
@@ -461,6 +465,16 @@ def test_sensitive_or_injection_inquiries_go_to_human_review(database, message):
     result = service.process_event(event_id)
     assert result.human_review_required and client.calls == 0
     assert lead_row(database, event_id).status == "HANDED_OVER"
+    with database() as session:
+        review = session.query(ErrorQueueRecord).filter_by(event_id=str(event_id)).one()
+        assert review.failure_status == "HUMAN_REVIEW"
+        assert review.error_code in {
+            "complaint",
+            "legal_threat",
+            "abuse",
+            "human_requested",
+            "prompt_injection_suspected",
+        }
 
 
 def test_extracted_sensitive_category_and_opt_out_flags_are_enforced(database):

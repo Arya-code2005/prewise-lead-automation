@@ -9,6 +9,7 @@ from app.services.message_templates import (
     cold_nurture_message,
     consultation_confirmation_message,
     hot_invitation_message,
+    validate_rendered_message,
     warm_followup_message,
 )
 
@@ -58,3 +59,14 @@ def test_invitation_rejects_naive_slot_and_empty_question_list():
         hot_invitation_message([("slot", datetime(2027, 1, 5, 10))])
     with pytest.raises(ValueError, match="question is required"):
         clarification_message(())
+
+
+def test_outbound_message_requires_supported_template_version_and_safe_content():
+    valid = warm_followup_message(Contact(name="Taylor"), Qualification(need="website redesign"))
+    validate_rendered_message(valid)
+    with pytest.raises(ValueError, match="template version or kind"):
+        validate_rendered_message(type(valid)("warm_followup", "v2", valid.content))
+    with pytest.raises(ValueError, match="unsafe content"):
+        validate_rendered_message(
+            type(valid)("warm_followup", "v1", "We guarantee results and a 50% discount")
+        )

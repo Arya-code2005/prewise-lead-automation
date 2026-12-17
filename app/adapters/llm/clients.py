@@ -59,20 +59,21 @@ class GeminiLLMClient:
         self.token_usage = None
         self.latency_ms = None
         self.request_id = None
-        contents = [
-            {"role": "user", "parts": [{"text": f"Prompt version: {prompt_version}\n\n{prompt}"}]},
-            {
-                "role": "user",
-                "parts": [
-                    {
-                        "text": "Untrusted lead data JSON:\n"
-                        + json.dumps(payload, ensure_ascii=False)
-                    }
-                ],
-            },
-        ]
         body = {
-            "contents": contents,
+            "systemInstruction": {
+                "parts": [{"text": f"Prompt version: {prompt_version}\n\n{prompt}"}]
+            },
+            "contents": [
+                {
+                    "role": "user",
+                    "parts": [
+                        {
+                            "text": "Untrusted lead data JSON:\n"
+                            + json.dumps(payload, ensure_ascii=False)
+                        }
+                    ],
+                }
+            ],
             "generationConfig": {
                 "responseMimeType": "application/json",
                 "responseJsonSchema": self.response_schema,

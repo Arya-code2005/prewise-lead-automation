@@ -41,3 +41,7 @@ Step 12 limitations: Recovery is operator-triggered through `scripts/recover.py`
 
 Step 12 verification: 190 passed, 0 failed, 1 existing warning; Ruff passed. No live Gemini, production messaging, or calendar calls were made.
 Step 10 verification: 139 passed, 0 failed, 1 existing Starlette/HTTPX TestClient deprecation warning; Ruff passed.
+
+Step 13 limitations: prompt-injection and unsafe-personalization screening are heuristic and cannot guarantee complete protection; recursive PII/credential masking is pattern-based and is not complete anonymization. Local SQLite audit logs are not tamper-evident or remotely retained. Messaging/calendar remain simulated. The system does not provide regulatory compliance, a staffed human-review console, production provider authentication, or exactly-once external delivery. No live Gemini call was made after moving its prompt into `systemInstruction`; request-body behavior is mocked in tests. One existing Starlette/HTTPX TestClient deprecation warning remains.
+
+Step 13 verification: 207 passed, 0 failed, 1 existing warning; Ruff passed. `.env`, `.venv`, and local `*.db` files are ignored by Git. No live provider call, real message, or real booking occurred.

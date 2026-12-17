@@ -13,8 +13,10 @@ from app.domain.models import Qualification, ScoreResult
 from app.repositories.database import session_scope
 from app.repositories.lead_repository import SqlAlchemyLeadRepository
 from app.repositories.models import ActivityRecord, LeadRecord, WebhookEvent
+from app.repositories.supporting import AuditLogRepository, ErrorQueueRepository
 from app.services.lead_transition import LeadTransitionService
 from app.services.qualification_policy import check_completeness
+from app.services.safety_actions import enforce_opt_out
 from app.services.scoring_engine import score_qualification
 from app.services.scoring_rubric import LOW_CONFIDENCE_THRESHOLD
 
@@ -54,15 +56,20 @@ class LeadScoringService:
             lead_id = _uuid(event.lead_id)
         if lead_id is None:
             return LeadScoringResult("EVENT_NOT_LINKED")
-        return self.score_lead(lead_id)
+        return self.score_lead(lead_id, event_id=event_id)
 
     def score_lead(
-        self, lead_id: UUID, expected_qualification_digest: str | None = None
+        self,
+        lead_id: UUID,
+        expected_qualification_digest: str | None = None,
+        *,
+        event_id: UUID | None = None,
     ) -> LeadScoringResult:
         with session_scope(self.session_factory) as session:
             row = session.get(LeadRecord, str(lead_id))
             if row is None:
                 return LeadScoringResult("LEAD_NOT_FOUND", lead_id)
+            source_event = session.get(WebhookEvent, str(event_id)) if event_id else None
             status = LeadStatus(row.status)
             if status == LeadStatus.AWAITING_CLARIFICATION:
                 return LeadScoringResult("AWAITING_CLARIFICATION", lead_id)
@@ -86,11 +93,10 @@ class LeadScoringService:
                 return LeadScoringResult("QUALIFICATION_INCOMPLETE", lead_id)
 
             if qualification.opt_out_requested:
-                row.opted_out = True
-                LeadTransitionService(session).transition(
-                    lead_id,
-                    LeadStatus.OPTED_OUT,
-                    "Qualification records opt-out",
+                enforce_opt_out(
+                    session,
+                    row,
+                    "Qualification records opt-out; automated outreach stopped",
                     "scoring_service",
                 )
                 repository.record_activity(
@@ -117,6 +123,33 @@ class LeadScoringService:
                         "No automated score applied; human review required",
                         digest,
                     ),
+                )
+                reason = (
+                    "prompt_injection"
+                    if qualification.injection_suspected
+                    else qualification.sensitive_category.value.casefold()
+                )
+                ErrorQueueRepository(session).add(
+                    "HUMAN_REVIEW",
+                    reason,
+                    "Validated qualification safety signal requires human review",
+                    lead_id=lead_id,
+                    event_id=event_id,
+                    recovery_metadata={"workflow_stage": "scoring_safety", "reason": reason},
+                    failure_status="HUMAN_REVIEW",
+                )
+                AuditLogRepository(session).add(
+                    "scoring_safety_review",
+                    lead_id=lead_id,
+                    correlation_ref=str(event_id) if event_id else None,
+                    sanitized_model_output=qualification.model_dump(mode="json"),
+                    decision="HUMAN_REVIEW_REQUIRED",
+                    metadata={
+                        "workflow_stage": "scoring_safety",
+                        "source": source_event.source if source_event else row.source,
+                        "event_id": str(event_id) if event_id else None,
+                        "reason": reason,
+                    },
                 )
                 return LeadScoringResult(
                     "HUMAN_REVIEW_REQUIRED",
@@ -182,6 +215,41 @@ class LeadScoringService:
                     requires_human_review=(score.confidence <= LOW_CONFIDENCE_THRESHOLD),
                 ),
             )
+            AuditLogRepository(session).add(
+                "scoring",
+                lead_id=lead_id,
+                correlation_ref=str(event_id) if event_id else None,
+                sanitized_model_output=qualification.model_dump(mode="json"),
+                decision=score.reason,
+                model_identifier=None,
+                metadata={
+                    "workflow_stage": "scoring",
+                    "source": source_event.source if source_event else row.source,
+                    "event_id": str(event_id) if event_id else None,
+                    "rubric_version": score.rubric_version,
+                    "numeric_score": score.numeric_score,
+                    "classification": score.score.value,
+                    "confidence": score.confidence,
+                    "score_reason": score.reason,
+                    "signals": score.signals,
+                    "requires_human_review": score.confidence <= LOW_CONFIDENCE_THRESHOLD,
+                },
+            )
+            if score.confidence <= LOW_CONFIDENCE_THRESHOLD:
+                ErrorQueueRepository(session).add(
+                    "HUMAN_REVIEW",
+                    "low_confidence",
+                    "Score confidence is at or below the human-review threshold",
+                    lead_id=lead_id,
+                    event_id=event_id,
+                    recovery_metadata={
+                        "workflow_stage": "scoring",
+                        "confidence": score.confidence,
+                        "threshold": LOW_CONFIDENCE_THRESHOLD,
+                        "rubric_version": score.rubric_version,
+                    },
+                    failure_status="HUMAN_REVIEW",
+                )
             return LeadScoringResult(
                 "SCORED", lead_id, score, score.confidence <= LOW_CONFIDENCE_THRESHOLD, digest
             )
