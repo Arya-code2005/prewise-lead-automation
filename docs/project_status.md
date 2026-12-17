@@ -9,7 +9,7 @@
 | 05 | Instagram and website lead capture | COMPLETED | 100% | 43 passed, 0 failed; Ruff passed | User commit pending |
 | 06 | Payload normalization | COMPLETED | 100% | 48 passed, 0 failed; Ruff passed | User commit pending |
 | 07 | Deduplication and webhook idempotency | COMPLETED | 100% | 55 passed, 0 failed; Ruff passed | User commit pending |
-| 08 | LLM provider integration and structured extraction | NOT_STARTED | 0% | Pending | — |
+| 08 | LLM provider integration and structured extraction | COMPLETED | 100% | 79 passed, 0 failed; Ruff passed; live API not run | Pending |
 | 09 | Qualification and clarification workflow | NOT_STARTED | 0% | Pending | — |
 | 10 | Deterministic scoring engine | NOT_STARTED | 0% | Pending | — |
 | 11 | Routing, follow-ups, and Teams booking simulation | NOT_STARTED | 0% | Pending | — |
@@ -20,3 +20,6 @@
 | 16 | Documentation and product requirements | NOT_STARTED | 0% | Pending | — |
 | 17 | Integration testing and final bug fixes | NOT_STARTED | 0% | Pending | — |
 | 18 | Demo preparation and release | NOT_STARTED | 0% | Pending | — |
+
+
+Step 08 closure: Gemini error handling, bounded retry/repair, Gemini-compatible response schema, and synthetic smoke script are complete. The full local suite reports 79 passed, 0 failed; Ruff passes. Live Gemini verification was not run because the user prohibited an unapproved paid call and LLM_API_KEY is absent. The existing Starlette/HTTPX deprecation warning remains.

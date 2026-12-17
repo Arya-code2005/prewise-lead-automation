@@ -21,3 +21,7 @@
 - Unprefixed phone numbers are retained as digits without assuming a default country.
 
 - Identity conflicts are retained as captured webhook events with an explicit human-review marker, rather than merging or mutating either CRM lead.
+
+- Gemini uses the existing `generateContent` REST adapter with `x-goog-api-key`; credentials remain in headers and are never included in returned errors. A real provider failure does not switch to fake output.
+- Gemini response schema is derived from Qualification and sent in `generationConfig.responseJsonSchema`; the older `responseSchema` field is deprecated in the API reference. Local refs are inlined, optional unions encoded as nullable type arrays, and Decimal budget represented as a string to avoid JSON floating-point precision loss. Pydantic remains the authoritative validator.
+- Provider failures use bounded service retry/repair; authentication errors are terminal. Live provider verification requires a separately authorized API call.

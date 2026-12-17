@@ -14,7 +14,7 @@
 
 | State transition policy/service | 04 | `app/domain/state_machine.py`, `app/services/lead_transition.py` | unit/integration tests | Implemented and verified; 37 suite tests pass |
 
-| Instagram/website capture | 05 | `app/capture/`, `app/main.py` | integration capture tests | Implemented; 43 tests pass, DB-failure injection remains untested |
+| Instagram/website capture | 05 | `app/capture/`, `app/main.py` | integration capture tests | Implemented; capture database failure returns HTTP 503 under injection |
 | Capture payload persistence and additive upgrade | 05 | webhook payload_json migration | legacy SQLite migration check | Verified; existing event retained and repeat init safe |
 
 | Step 06 channel normalization and cleaners | 06 | `app/capture/normalization.py` | normalization unit tests | Complete; 48-test suite passes |
@@ -23,8 +23,13 @@
 
 | Identity conflict human review marker and replay safety | 07 | `app/capture/resolution.py` | identity conflict integration test | Implemented and tested |
 | Existing opt-out/closed/handover and qualification/score preservation | 07 | resolution service | parameterized integration test | Tested |
-| Concurrent uniqueness recovery and full cross-channel identity matrix | 07 | pending | pending | IN_PROGRESS |
+| Concurrent uniqueness recovery and full cross-channel identity matrix | 07 | resolver/tests | controlled uniqueness injection plus cross-channel tests | Implemented; simultaneous writer stress remains limited by SQLite |
 
 | Identity uniqueness conflict recovery | 07 | `app/capture/resolution.py` | deterministic two-session injection | Bounded rollback/re-read/re-resolve verified |
 | Identity conflict review marker and existing lead protection | 07 | resolver and webhook event | integration tests | Verified |
 | Simultaneous writer stress test | 07 | SQLite file DB | not performed | Limitation documented; SQLite serializes writes |
+
+| Gemini generateContent and responseJsonSchema request/response parsing | 08 | `app/adapters/llm/clients.py`, `tests/unit/test_gemini_client.py` | mocked HTTP request/response tests | Verified; live API not run |
+| Gemini-supported schema conversion: refs, null unions, enum, evidence required fields, Decimal as string | 08 | `app/adapters/llm/gemini_schema.py` | inspect actual outbound request body | Verified; Qualification Pydantic validation remains authoritative |
+| Provider errors, bounded retry/repair, metadata and secret sanitization | 08 | Gemini adapter and extraction service | mocked error matrix | Verified; 79 total tests pass |
+| Synthetic live smoke script | 08 | `scripts/smoke_test_llm.py` | manual authenticated invocation | Implemented; live call not authorized or run |
