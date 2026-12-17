@@ -1,10 +1,13 @@
 # Requirements Traceability
 
-| Requirement | Step | Source | Test | Status |
+| Requirement | Step | Source | Verification | Status |
 |---|---:|---|---|---|
-| Project scaffold | 01 | app and top-level folders | file inspection | Present |
-| Dependency configuration | 01 | pyproject.toml | pip install | Configured; blocked by DNS |
-| Safe env and ignore settings | 01 | .env.example, .gitignore | static inspection | Present |
-| Root and health endpoints | 01 | app/main.py | tests/unit/test_health.py | Implemented; runtime unverified |
-| Roadmap, reports, handoff | 01 | docs/, reports/ | inspection | In progress |
-| Lead automation workflow | 02–18 | planned files | pending | NOT_STARTED |
+| Project scaffold | 01 | Project directories and `app/` | File inspection | Present |
+| Dependency configuration | 01 | `pyproject.toml` | User reports installation success | Configured and locally installed |
+| Safe environment configuration | 01 | `.env.example`, `.gitignore` | Static inspection | Present; no secrets expected |
+| Root and health endpoints | 01 | `app/main.py` | User reports startup and HTTP 200 for both | Locally verified by user |
+| Bootstrap tests | 01 | `tests/unit/test_health.py` | User reports 3 passed, 0 failed | Locally verified by user |
+| Ruff | 01 | `pyproject.toml`, source | User reports all checks passed | Locally verified by user |
+| Instructions, README, roadmap, handoff, tracking | 01 | Root and `docs/` markdown | Documentation review | In progress |
+| Per-subtask and final reports | 01 | `reports/step_01/` | File inspection | In progress |
+| Lead workflow functionality | 02–18 | Planned implementation | Future tests | NOT_STARTED |

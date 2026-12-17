@@ -36,7 +36,7 @@ python -m ruff check .
 ```
 
 ## Current implementation status
-Step 01 initialization is in progress. Only the root and health endpoints and bootstrap tests are in scope so far. All later workflow capabilities remain pending.
+Step 01 implementation is in place. The user reports local verification with Python 3.12.10, dependencies installed, three passing tests, Ruff passing, successful FastAPI startup, and HTTP 200 from `/` and `/health`. The reported run had one non-blocking Starlette deprecation warning. Later workflow features remain pending.
 
 ## Project documentation
 - [Agent instructions](AGENTS.md)
@@ -46,3 +46,4 @@ Step 01 initialization is in progress. Only the root and health endpoints and bo
 - [Decisions](docs/decisions.md)
 - [Known issues](docs/known_issues.md)
 - [Requirements traceability](docs/requirements_traceability.md)
+- [Environment setup](docs/environment_setup.md)

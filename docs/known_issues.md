@@ -1,7 +1,6 @@
 # Known Issues
 
-- Python 3.11/3.12 unavailable in current environment; Python 3.15.0b3 detected.
-- `uv` and `pyenv` unavailable.
-- pip cannot resolve pypi.org, so FastAPI, pytest, and Ruff are unavailable.
-- Runtime tests and FastAPI startup remain unverified.
-- Git repository and initial commit are pending.
+- A non-blocking `StarletteDeprecationWarning` is reported during HTTPX TestClient use.
+- A browser favicon request returns HTTP 404; the application does not currently define a favicon route.
+- Python/dependency/network blockers previously observed in the Codex environment are resolved on the user's local computer (Python 3.12.10 and dependencies installed).
+- User reports runtime and lint checks pass. Codex has not independently executed them in this checkpoint.

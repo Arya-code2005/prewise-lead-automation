@@ -2,5 +2,21 @@
 
 | Step | Description | Status | Progress | Tests | Commit |
 |---|---|---|---:|---|---|
-| 01 | Project initialization and repository setup | IN_PROGRESS | 85% | Static checks pending; runtime blocked | Pending |
-| 02–18 | See master_plan.md | NOT_STARTED | 0% | Pending | — |
+| 01 | Project initialization and repository setup | COMPLETED | 100% | User: 3 passed, Ruff passed; Codex static syntax/TOML checks passed | Pending documentation checkpoint |
+| 02 | Architecture and domain contracts | NOT_STARTED | 0% | Pending | — |
+| 03 | Database and repository layer | NOT_STARTED | 0% | Pending | — |
+| 04 | Lead status state machine | NOT_STARTED | 0% | Pending | — |
+| 05 | Instagram and website lead capture | NOT_STARTED | 0% | Pending | — |
+| 06 | Payload normalization | NOT_STARTED | 0% | Pending | — |
+| 07 | Deduplication and webhook idempotency | NOT_STARTED | 0% | Pending | — |
+| 08 | LLM provider integration and structured extraction | NOT_STARTED | 0% | Pending | — |
+| 09 | Qualification and clarification workflow | NOT_STARTED | 0% | Pending | — |
+| 10 | Deterministic scoring engine | NOT_STARTED | 0% | Pending | — |
+| 11 | Routing, follow-ups, and Teams booking simulation | NOT_STARTED | 0% | Pending | — |
+| 12 | Reliability, retries, fallbacks, and error queue | NOT_STARTED | 0% | Pending | — |
+| 13 | Guardrails, privacy, and audit logs | NOT_STARTED | 0% | Pending | — |
+| 14 | Synthetic dataset and evaluation harness | NOT_STARTED | 0% | Pending | — |
+| 15 | Prompt comparison and failure analysis | NOT_STARTED | 0% | Pending | — |
+| 16 | Documentation and product requirements | NOT_STARTED | 0% | Pending | — |
+| 17 | Integration testing and final bug fixes | NOT_STARTED | 0% | Pending | — |
+| 18 | Demo preparation and release | NOT_STARTED | 0% | Pending | — |

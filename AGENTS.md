@@ -17,6 +17,9 @@ Python 3.11/3.12 target, FastAPI, Pydantic v2, SQLAlchemy, SQLite, provider-inde
 ## Sequential implementation rules and task boundary
 Follow `docs/master_plan.md` in order. Current authorized scope is STEP 01 only until explicitly instructed otherwise. Do not begin later steps automatically.
 
+## Current verification provenance
+The user reports local verification on Python 3.12.10: dependencies installed, pytest 3 passed/0 failed/1 warning (0.98 seconds), Ruff passed, FastAPI startup succeeded, and GET `/` and `/health` returned HTTP 200. Keep these labeled user-provided unless independently rerun and recorded.
+
 ## Session startup and continuity
 Before coding, read this file, `docs/project_status.md`, and the latest `docs/agent_handoff.md`; inspect the repository and Git state. Repository documentation, Git history, and handoff files are the source of project context, not chat history.
 
