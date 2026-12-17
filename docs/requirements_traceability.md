@@ -11,3 +11,5 @@
 | Boundaries, FK, rollback, credential pattern masking | 03 | models.py, tests | direct DB and stored-value assertions reported | Complete |
 | Schema docs and ten subtask reports | 03 | docs/database_schema.md, reports/step_03 | file inspection | Complete |
 | State machine and all later workflow | 04–18 | planned | not in scope | NOT_STARTED |
+
+| State transition policy/service | 04 | `app/domain/state_machine.py`, `app/services/lead_transition.py` | unit/integration tests | Implemented and verified; 37 suite tests pass |

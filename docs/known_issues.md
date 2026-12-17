@@ -7,3 +7,5 @@
 - Credential redaction only covers limited key/value and `sk-` patterns. Comprehensive privacy guardrails belong to Step 13; do not treat this as full privacy compliance.
 - SQLite serializes concurrent writes and may contend under load.
 - Database action idempotency uniqueness prevents duplicate rows, not duplicate external side effects or exactly-once delivery.
+
+- Step 04 concurrency uses conditional status updates; a dedicated simultaneous-writer race test remains optional coverage debt.

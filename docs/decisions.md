@@ -10,3 +10,6 @@
 - Narrow audit/error credential redaction is a persistence safeguard, not complete privacy protection.
 - Unique outbound action rows do not provide exactly-once external delivery.
 - SQLite is selected for local use; concurrent writes serialize.
+
+- State changes use a status-conditional SQL update and activity insertion in the caller transaction; duplicate same-status requests are no-ops.
+- CLOSED permits only OPTED_OUT to preserve a later opt-out request; CLOSED and HANDED_OVER are excluded from automation.

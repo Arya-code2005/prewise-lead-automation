@@ -1,9 +1,10 @@
 # Agent Handoff
 
-- Current step: Step 03 database/repository layer closed. Do not begin Step 04 without authorization.
-- Implemented: SQLAlchemy SQLite foundation, seven tables, lead/supporting repositories, qualification/score hydration, transaction helper, database documentation and ten retrospective subtask reports.
-- Latest recorded verification: 30 passed, 0 failed; Ruff passed (from Step 03B.2).
-- Known limitations: pool cleanup lacks instrumentation test; transaction combinations are not exhaustively tested; narrow credential redaction only; SQLite write concurrency; unique records do not guarantee exactly-once external delivery.
+- Current step: Step 04 state machine completed; Step 05 not authorized.
+- Implemented: deterministic transition policy, transition validation, automation eligibility, transactional persistence service with conditional stale-write check and duplicate-transition no-op.
+- Tests: `.venv\Scripts\python.exe -m pytest -v` — 37 passed, 0 failed, one Starlette warning (2.82s); Ruff passed.
+- Documentation and six subtask reports are in `docs/state_machine.md` and `reports/step_04/`.
+- Limitations: no dedicated concurrent writer race test; SQLite serializes writes. No external actions or state-machine integration with messaging.
 - Contract changes: none.
-- Git: no commit attempted per user instruction.
-- Next action: await authorization for Step 04.
+- Git: no commit attempted per instruction.
+- Next action: await Step 05 authorization.
