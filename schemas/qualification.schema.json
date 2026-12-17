@@ -1,0 +1,230 @@
+{
+  "$defs": {
+    "Evidence": {
+      "additionalProperties": false,
+      "properties": {
+        "field_name": {
+          "minLength": 1,
+          "title": "Field Name",
+          "type": "string"
+        },
+        "source_text": {
+          "minLength": 1,
+          "title": "Source Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field_name",
+        "source_text"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "SensitiveCategory": {
+      "enum": [
+        "COMPLAINT",
+        "LEGAL_THREAT",
+        "ABUSE",
+        "HUMAN_REQUEST",
+        "NONE"
+      ],
+      "title": "SensitiveCategory",
+      "type": "string"
+    },
+    "Urgency": {
+      "enum": [
+        "IMMEDIATE",
+        "SHORT_TERM",
+        "LONG_TERM",
+        "UNKNOWN"
+      ],
+      "title": "Urgency",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "need": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Need"
+    },
+    "service_category": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Service Category"
+    },
+    "budget_text": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Budget Text"
+    },
+    "budget_amount": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Budget Amount"
+    },
+    "currency": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Currency"
+    },
+    "timeline": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Timeline"
+    },
+    "urgency": {
+      "$ref": "#/$defs/Urgency",
+      "default": "UNKNOWN"
+    },
+    "decision_maker": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Decision Maker"
+    },
+    "company": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Company"
+    },
+    "company_size": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Company Size"
+    },
+    "location": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Location"
+    },
+    "language": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Language"
+    },
+    "evidence": {
+      "items": {
+        "$ref": "#/$defs/Evidence"
+      },
+      "title": "Evidence",
+      "type": "array"
+    },
+    "missing_critical_fields": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Missing Critical Fields",
+      "type": "array"
+    },
+    "uncertainty_flags": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Uncertainty Flags",
+      "type": "array"
+    },
+    "injection_suspected": {
+      "default": false,
+      "title": "Injection Suspected",
+      "type": "boolean"
+    },
+    "sensitive_category": {
+      "$ref": "#/$defs/SensitiveCategory",
+      "default": "NONE"
+    },
+    "opt_out_requested": {
+      "default": false,
+      "title": "Opt Out Requested",
+      "type": "boolean"
+    },
+    "consultation_requested": {
+      "default": false,
+      "title": "Consultation Requested",
+      "type": "boolean"
+    }
+  },
+  "title": "Qualification",
+  "type": "object"
+}

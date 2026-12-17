@@ -2,8 +2,8 @@
 
 | Step | Description | Status | Progress | Tests | Commit |
 |---|---|---|---:|---|---|
-| 01 | Project initialization and repository setup | COMPLETED | 100% | User: 3 passed, Ruff passed; Codex static syntax/TOML checks passed | Pending documentation checkpoint |
-| 02 | Architecture and domain contracts | NOT_STARTED | 0% | Pending | — |
+| 01 | Project initialization and repository setup | COMPLETED | 100% | User reported 3 passed; static checks passed | e05d100 |
+| 02 | Architecture and domain contracts | COMPLETED | 100% | 17 passed, 0 failed, 1 warning; Ruff passed | Pending user local commit |
 | 03 | Database and repository layer | NOT_STARTED | 0% | Pending | — |
 | 04 | Lead status state machine | NOT_STARTED | 0% | Pending | — |
 | 05 | Instagram and website lead capture | NOT_STARTED | 0% | Pending | — |
