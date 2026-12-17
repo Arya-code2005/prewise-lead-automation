@@ -32,5 +32,6 @@ def test_terminal_and_automation_policy():
     assert not can_automate(S.OPTED_OUT)
     assert not can_automate(S.CLOSED)
     assert not can_automate(S.HANDED_OVER)
+    assert not can_automate(S.BOOKED)
     assert not can_automate(S.NEW, opt_out_requested=True)
     assert can_automate(S.SCORED)

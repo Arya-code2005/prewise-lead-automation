@@ -21,11 +21,18 @@ ALLOWED_TRANSITIONS: dict[LeadStatus, frozenset[LeadStatus]] = {
         {LeadStatus.QUALIFYING, LeadStatus.SCORED, LeadStatus.HANDED_OVER, LeadStatus.OPTED_OUT}
     ),
     LeadStatus.SCORED: frozenset(
-        {LeadStatus.FOLLOW_UP_SENT, LeadStatus.HANDED_OVER, LeadStatus.CLOSED, LeadStatus.OPTED_OUT}
+        {
+            LeadStatus.FOLLOW_UP_SENT,
+            LeadStatus.BOOKED,
+            LeadStatus.HANDED_OVER,
+            LeadStatus.CLOSED,
+            LeadStatus.OPTED_OUT,
+        }
     ),
     LeadStatus.FOLLOW_UP_SENT: frozenset(
         {LeadStatus.QUALIFYING, LeadStatus.HANDED_OVER, LeadStatus.CLOSED, LeadStatus.OPTED_OUT}
     ),
+    LeadStatus.BOOKED: frozenset({LeadStatus.HANDED_OVER, LeadStatus.CLOSED, LeadStatus.OPTED_OUT}),
     LeadStatus.HANDED_OVER: frozenset({LeadStatus.CLOSED, LeadStatus.OPTED_OUT}),
     LeadStatus.CLOSED: frozenset({LeadStatus.OPTED_OUT}),
     LeadStatus.OPTED_OUT: frozenset(),
@@ -55,6 +62,7 @@ def is_terminal(status: LeadStatus) -> bool:
 def can_automate(status: LeadStatus, opt_out_requested: bool = False) -> bool:
     return not opt_out_requested and LeadStatus(status) not in {
         LeadStatus.HANDED_OVER,
+        LeadStatus.BOOKED,
         LeadStatus.CLOSED,
         LeadStatus.OPTED_OUT,
     }

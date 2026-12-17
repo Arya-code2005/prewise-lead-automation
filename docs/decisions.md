@@ -36,3 +36,10 @@
 - Confidence is an evidence-quality heuristic (0.35 base, 0.35 completeness, 0.30 evidence coverage, uncertainty/conflict deductions), not a probability. Confidence at or below 0.65 sets a human-review flag for downstream routing.
 - Score persistence, eligible QUALIFYING-to-SCORED transition, and scoring activity share one `session_scope` transaction. Qualification SHA-256 digest prevents duplicate scoring activity for an unchanged qualification and supports justified rescoring after a changed snapshot.
 - `qualification_v1` stays the default extraction prompt. `qualification_v2` is retained for Step 15 evaluation only; Step 10 does not alter extraction prompts.
+
+- Step 11 routing is deterministic and consumes persisted qualification/score facts; safety and protected status checks precede classification.
+- Step 11 message template version is v1. The default per-lead customer-visible message cap is three, including failed attempts; this is an engineering assumption until Prewise confirms policy. Cold nurture is disabled by default.
+- Step 11 messaging and calendar adapters are simulation-only. Durable outbound-action idempotency keys and slot reservations use the existing outbound_actions table; adapter calls execute outside database write transactions.
+- An explicit customer slot selection is required before booking. Booking success is represented by an additive `BOOKED` lead status; confirmation delivery remains a separate action result. This extends the prior domain enum/state graph because no booked status existed.
+- Simulated slots are static UTC examples. SQLite and the adapter's in-process lock do not provide production multi-process calendar guarantees. A crash between simulated side effect and database acknowledgement remains for Step 12.
+- User-reported Gemini smoke verification: `gemini-3.5-flash-lite`, prompt v1, 1,860.62 ms, 212 input/301 output/513 total tokens, valid Qualification. Automated tests continue to use FakeLLMClient only.

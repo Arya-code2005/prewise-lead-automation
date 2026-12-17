@@ -1,30 +1,34 @@
 # Project Status
 
-| Step | Description | Status | Progress | Tests | Commit |
-|---|---|---|---:|---|---|
-| 01 | Project initialization and repository setup | COMPLETED | 100% | User reported 3 passed; static checks passed | e05d100 |
-| 02 | Architecture and domain contracts | COMPLETED | 100% | 17 passed, 0 failed, 1 warning; Ruff passed | Pending user local commit |
-| 03 | Database and repository layer | COMPLETED | 100% | 30 passed, 0 failed; Ruff passed (recorded Step 03B.2) | User local commit pending |
-| 04 | Lead status state machine | NOT_STARTED | 0% | Pending | — |
-| 05 | Instagram and website lead capture | COMPLETED | 100% | 43 passed, 0 failed; Ruff passed | User commit pending |
-| 06 | Payload normalization | COMPLETED | 100% | 48 passed, 0 failed; Ruff passed | User commit pending |
-| 07 | Deduplication and webhook idempotency | COMPLETED | 100% | 55 passed, 0 failed; Ruff passed | User commit pending |
-| 08 | LLM provider integration and structured extraction | COMPLETED | 100% | 79 passed, 0 failed; Ruff passed; live API not run | Pending |
-| 09 | Qualification and clarification workflow | COMPLETED | 100% | 111 passed, 0 failed, 1 Starlette warning; Ruff passed | Pending local commit |
-| 10 | Deterministic scoring engine | COMPLETED | 100% | 139 passed, 0 failed, 1 existing warning; Ruff passed | 18f2309 (base checkpoint; no new commit) |
-| 11 | Routing, follow-ups, and Teams booking simulation | NOT_STARTED | 0% | Pending | — |
-| 12 | Reliability, retries, fallbacks, and error queue | NOT_STARTED | 0% | Pending | — |
-| 13 | Guardrails, privacy, and audit logs | NOT_STARTED | 0% | Pending | — |
-| 14 | Synthetic dataset and evaluation harness | NOT_STARTED | 0% | Pending | — |
-| 15 | Prompt comparison and failure analysis | NOT_STARTED | 0% | Pending | — |
-| 16 | Documentation and product requirements | NOT_STARTED | 0% | Pending | — |
-| 17 | Integration testing and final bug fixes | NOT_STARTED | 0% | Pending | — |
-| 18 | Demo preparation and release | NOT_STARTED | 0% | Pending | — |
+| Step | Description | Status | Progress | Latest verification / checkpoint |
+|---|---|---|---:|---|
+| 01 | Project initialization and repository setup | COMPLETED | 100% | User-reported acceptance and local verification; `e05d100` historical checkpoint |
+| 02 | Architecture and domain contracts | COMPLETED | 100% | Completed and committed before Step 03 |
+| 03 | Database and repository layer | COMPLETED | 100% | 30 tests and Ruff passed per user; final checkpoint `dfb139e` |
+| 04 | Lead status state machine | COMPLETED | 100% | 37 tests and Ruff passed per user; checkpoint `ddfd04f` |
+| 05 | Instagram and website lead capture | COMPLETED | 100% | 43 tests and Ruff passed per user; checkpoint `09dc21c` |
+| 06 | Payload normalization | COMPLETED | 100% | 48 tests and Ruff passed per user; checkpoint `a376ec5` |
+| 07 | Deduplication and webhook idempotency | COMPLETED | 100% | 55 tests and Ruff passed per user; checkpoint `cf503e9` |
+| 08 | LLM provider integration and structured extraction | COMPLETED | 100% | Mocked provider suite/Ruff passed; user later verified live Gemini smoke |
+| 09 | Qualification and clarification workflow | COMPLETED | 100% | Completed before Step 10 checkpoint |
+| 10 | Deterministic scoring engine | COMPLETED | 100% | 143 tests and Ruff passed at user-reported Step 10 checkpoint `e7212c4` |
+| 11 | Routing and simulated automated actions | COMPLETED | 100% | 177 passed, 0 failed, 1 existing warning; Ruff passed; local changes uncommitted |
+| 12 | Reliability, retries, fallbacks, and error queue | NOT_STARTED | 0% | Awaiting authorization |
+| 13 | Guardrails, privacy, and audit logs | NOT_STARTED | 0% | Awaiting authorization |
+| 14 | Synthetic dataset and evaluation harness | NOT_STARTED | 0% | Awaiting authorization |
+| 15 | Prompt comparison and failure analysis | NOT_STARTED | 0% | Awaiting authorization |
+| 16 | Documentation and product requirements | NOT_STARTED | 0% | Awaiting authorization |
+| 17 | Integration testing and final bug fixes | NOT_STARTED | 0% | Awaiting authorization |
+| 18 | Demo preparation and release | NOT_STARTED | 0% | Awaiting authorization |
 
+## Current implementation
 
-Step 08 closure: Gemini error handling, bounded retry/repair, Gemini-compatible response schema, and synthetic smoke script are complete. The full local suite reports 79 passed, 0 failed; Ruff passes. Live Gemini verification was not run because the user prohibited an unapproved paid call and LLM_API_KEY is absent. The existing Starlette/HTTPX deprecation warning remains.
+Step 11 connects capture through normalization, deduplication, qualification/clarification, deterministic scoring, routing, and simulated actions. HOT leads receive demo-only slots and can be booked only after explicit selection. WARM leads receive a validated-facts follow-up; COLD leads are parked. Safety conditions route to no action or human review. Actions and outcomes persist in the existing ledger.
 
+The user-reported live Gemini verification is: model `gemini-3.5-flash-lite`, prompt v1, 1,860.62 ms, 212 input tokens, 301 output tokens, 513 total tokens, valid Qualification. This is not a Codex-executed test. `qualification_v1` remains the default; v2 remains reserved for Step 15.
 
-Step 09 closure: deterministic qualification and clarification workflow implemented. Its original full local suite: 111 passed, 0 failed; Ruff passed. Seven subtask reports and final report completed. `qualification_v1` remains the extraction default; `qualification_v2` is reserved for Step 15 evaluation. No domain contract changes. Live Gemini remains unverified from Step 08.
+Step 11 adds `BOOKED` to the status enum and permits `SCORED -> BOOKED`; this is an additive contract change needed to represent successful booking. The three-message default is an engineering assumption, not an approved business policy.
 
-Step 10 closure: deterministic rubric v1, HOT/WARM/COLD classification and eligibility, confidence/review signal, and atomic CRM scoring persistence are implemented. Current full regression: 139 passed, 0 failed, with one existing Starlette/HTTPX TestClient deprecation warning; Ruff passed. No domain contract changes. No commit was created; latest base checkpoint is `18f2309`. Step 11 has not started.
+## Verification note
+
+Codex-executed Step 11 verification used isolated temporary SQLite databases, FakeLLMClient, and simulated-only adapters. Full suite: 177 passed, 0 failed, with one existing Starlette/HTTPX TestClient deprecation warning. Ruff: all checks passed. The offline CLI HOT workflow and explicit booking-selection commands succeeded. No live Gemini call, real message, production calendar call, or Git commit was made during Step 11.

@@ -23,14 +23,17 @@
 - Step 07 uniqueness recovery is verified with deterministic two-session failure injection, not simultaneous-writer stress; SQLite writer serialization limits concurrency simulation.
 - Broader capture-endpoint cross-channel phone and Instagram sender test matrix remains optional verification debt.
 
-- Gemini live API behavior has not been verified. Mocked provider error coverage and outbound schema compatibility tests pass; live behavior may vary by model/API release.
+- Gemini live API was subsequently verified by the user with `gemini-3.5-flash-lite`, prompt v1, 1,860.62 ms, 212 input/301 output/513 total tokens, and a valid Qualification. This records a single user-run smoke result; model/API behavior can still vary.
 - One Starlette HTTPX TestClient deprecation warning remains.
 
-Step 08 verification: 79 tests pass; Ruff passes. The remaining Starlette/HTTPX TestClient deprecation warning is non-blocking. A live Gemini request was not sent because no LLM_API_KEY is configured and no paid call was authorized.
+Historical Step 08 verification: the local suite and Ruff passed at that checkpoint; live Gemini was then unverified. The user later reported a successful smoke test (model `gemini-3.5-flash-lite`, prompt v1, 1,860.62 ms, 212 input/301 output/513 total tokens, valid Qualification).
 
 Step 09 limitations: clarification templates are English-only; safety phrase matching is narrow and is not comprehensive Step 13 guardrail/privacy protection. Clarification expiration is an explicit method with no scheduler. A crash after committing QUALIFICATION_IN_PROGRESS can leave the event requiring manual recovery. SQLite concurrent-writer guarantees are not claimed.
 
 Step 09 verification: 111 passed, 0 failed; Ruff passed. One pre-existing Starlette/HTTPX TestClient deprecation warning remains.
 
-Step 10 limitations: scoring vocabulary and confidence are deterministic heuristics, not calibrated or independently evaluated; Steps 14–15 own evaluation. The supported-services catalogue is not defined, so need relevance uses a small action vocabulary and category text. HOT eligibility depends on evidence fields for near-term intent. Qualification stale-snapshot checking is transaction-local and does not claim cross-process optimistic locking on SQLite. Low confidence is stored in score signals/activity for later routing; Step 11 must honor it. `qualification_v2` remains reserved for Step 15, while `qualification_v1` remains default.
+Step 10 limitations: scoring vocabulary and confidence are deterministic heuristics, not calibrated or independently evaluated; Steps 14–15 own evaluation. The supported-services catalogue is not defined, so need relevance uses a small action vocabulary and category text. HOT eligibility depends on evidence fields for near-term intent. Qualification stale-snapshot checking is transaction-local and does not claim cross-process optimistic locking on SQLite. Step 11 enforces the low-confidence review threshold. `qualification_v2` remains reserved for Step 15, while `qualification_v1` remains default.
+
+Step 11 limitations: all messaging/calendar effects are simulations; fixed slots are not real availability. The three-message cap is an engineering assumption pending business approval. A crash after adapter execution and before DB acknowledgement can leave an action pending; retry/reconciliation is Step 12. SQLite serializes writers and does not provide production concurrency guarantees. Credential/privacy protection remains limited until Step 13.
+Step 11 verification: 177 passed, 0 failed, 1 existing Starlette/HTTPX TestClient deprecation warning; Ruff passed. The warning originates from Starlette's TestClient importing HTTPX and is unrelated to routing/action behavior.
 Step 10 verification: 139 passed, 0 failed, 1 existing Starlette/HTTPX TestClient deprecation warning; Ruff passed.

@@ -4,7 +4,7 @@ All public data models are Pydantic v2 models in `app/domain/models.py`; unknown
 
 ## Enums
 
-`LeadSource`: `INSTAGRAM`, `WEBSITE`. `LeadStatus`: `NEW`, `QUALIFYING`, `AWAITING_CLARIFICATION`, `SCORED`, `FOLLOW_UP_SENT`, `HANDED_OVER`, `CLOSED`, `OPTED_OUT`. `LeadScore`: `HOT`, `WARM`, `COLD`. `RouteType`: `BOOK_CONSULTATION`, `FOLLOW_UP`, `NURTURE`, `PARK`, `HUMAN_REVIEW`, `NO_ACTION`. `Urgency`: `IMMEDIATE`, `SHORT_TERM`, `LONG_TERM`, `UNKNOWN`. `SensitiveCategory`: `COMPLAINT`, `LEGAL_THREAT`, `ABUSE`, `HUMAN_REQUEST`, `NONE`. `ActionStatus`: `PENDING`, `SUCCESS`, `FAILED`, `SKIPPED`.
+`LeadSource`: `INSTAGRAM`, `WEBSITE`. `LeadStatus`: `NEW`, `QUALIFYING`, `AWAITING_CLARIFICATION`, `SCORED`, `FOLLOW_UP_SENT`, `BOOKED`, `HANDED_OVER`, `CLOSED`, `OPTED_OUT`. Step 11 added `BOOKED` so a successful explicit simulated booking has an accurate terminal workflow state. `LeadScore`: `HOT`, `WARM`, `COLD`. `RouteType`: `BOOK_CONSULTATION`, `FOLLOW_UP`, `NURTURE`, `PARK`, `HUMAN_REVIEW`, `NO_ACTION`. `Urgency`: `IMMEDIATE`, `SHORT_TERM`, `LONG_TERM`, `UNKNOWN`. `SensitiveCategory`: `COMPLAINT`, `LEGAL_THREAT`, `ABUSE`, `HUMAN_REQUEST`, `NONE`. `ActionStatus`: `PENDING`, `SUCCESS`, `FAILED`, `SKIPPED`.
 
 ## Models
 

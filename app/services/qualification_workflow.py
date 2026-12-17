@@ -45,8 +45,8 @@ class QualificationWorkflowService:
     _terminal_event_states = {
         "QUALIFICATION_IN_PROGRESS",
         "QUALIFICATION_COMPLETE",
-        "AWAITING_CLARIFICATION",
         "QUALIFICATION_EXHAUSTED",
+        "AWAITING_CLARIFICATION",
         "QUALIFICATION_FAILED",
         "HUMAN_REVIEW_REQUIRED",
         "OPTED_OUT",

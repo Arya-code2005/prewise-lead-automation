@@ -29,10 +29,10 @@
 | Identity conflict review marker and existing lead protection | 07 | resolver and webhook event | integration tests | Verified |
 | Simultaneous writer stress test | 07 | SQLite file DB | not performed | Limitation documented; SQLite serializes writes |
 
-| Gemini generateContent and responseJsonSchema request/response parsing | 08 | `app/adapters/llm/clients.py`, `tests/unit/test_gemini_client.py` | mocked HTTP request/response tests | Verified; live API not run |
+| Gemini generateContent and responseJsonSchema request/response parsing | 08 | `app/adapters/llm/clients.py`, `tests/unit/test_gemini_client.py` | mocked HTTP request/response tests | Verified; live API subsequently user-verified with gemini-3.5-flash-lite, prompt v1, 1,860.62 ms, 212 input/301 output/513 total tokens, valid Qualification |
 | Gemini-supported schema conversion: refs, null unions, enum, evidence required fields, Decimal as string | 08 | `app/adapters/llm/gemini_schema.py` | inspect actual outbound request body | Verified; Qualification Pydantic validation remains authoritative |
 | Provider errors, bounded retry/repair, metadata and secret sanitization | 08 | Gemini adapter and extraction service | mocked error matrix | Verified; 79 total tests pass |
-| Synthetic live smoke script | 08 | `scripts/smoke_test_llm.py` | manual authenticated invocation | Implemented; live call not authorized or run |
+| Synthetic live smoke script | 08 | `scripts/smoke_test_llm.py` | manual authenticated invocation | Implemented; user later reported successful live smoke verification (gemini-3.5-flash-lite, prompt v1, valid Qualification) |
 
 | Captured event to persisted qualification with out-of-transaction LLM call | 09 | `app/services/qualification_workflow.py` | isolated SQLite workflow tests, separate writer during call | Verified; status and opt-out rechecked before commit |
 | Deterministic critical-field completeness | 09 | `app/services/qualification_policy.py` | unknown, missing and complete qualification cases | Verified; need, budget, timeline, decision-maker assumption documented |
@@ -46,3 +46,9 @@
 | CRM score persistence, duplicate suppression, rescore and stale snapshot rejection | 10 | app/services/lead_scoring.py | Isolated SQLite integration suite | Verified |
 | Atomic score/status/activity and protected/safety paths | 10 | app/services/lead_scoring.py | Failure injection, opt-out, sensitive, injection, conflict cases | Verified |
 | Step 10 full regression and Ruff | 10 | tests/ | pytest: 139 passed, 0 failed, 1 existing warning; Ruff passed | Verified |
+
+| Deterministic safety-first routing, HOT/WARM/COLD paths and persisted decision reasons | 11 | routing service and workflow tests | isolated fake-provider workflow | Implemented; full regression recorded in Step 11 report |
+| Versioned message templates, clarification delivery, message cap, opt-out recheck | 11 | template renderer/action orchestrator | isolated workflow tests | Implemented; three-message default is engineering assumption |
+| Simulated messaging/calendar, explicit slot choice, booking/action idempotency and persistence | 11 | simulated adapters, action ledger | integration and adapter tests | Implemented; no real messages or meetings |
+| Capture-to-action workflow entry point | 11 | workflow service and scripts/run_workflow.py | offline FakeLLMClient CLI demonstration | Implemented; Gemini path uses configured provider without fake fallback |
+| Step 11 full regression and Ruff | 11 | tests/ | full pytest and Ruff | 177 passed, 0 failed, 1 existing Starlette/HTTPX warning; Ruff passed |
