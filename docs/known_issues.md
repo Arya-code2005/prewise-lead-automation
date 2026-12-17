@@ -17,3 +17,8 @@
 - Phone normalization strips formatting but does not validate numbering plans or infer a country code.
 - UUID5 candidate lead IDs are stable per captured event and are not cross-channel identity resolution.
 - One non-blocking Starlette HTTPX TestClient deprecation warning remains.
+
+- Step 07 identity uniqueness `IntegrityError` recovery/re-resolution under concurrent requests is not yet implemented or tested. SQLite serializes writes, but this does not replace conflict recovery.
+
+- Step 07 uniqueness recovery is verified with deterministic two-session failure injection, not simultaneous-writer stress; SQLite writer serialization limits concurrency simulation.
+- Broader capture-endpoint cross-channel phone and Instagram sender test matrix remains optional verification debt.

@@ -8,7 +8,7 @@
 | 04 | Lead status state machine | NOT_STARTED | 0% | Pending | — |
 | 05 | Instagram and website lead capture | COMPLETED | 100% | 43 passed, 0 failed; Ruff passed | User commit pending |
 | 06 | Payload normalization | COMPLETED | 100% | 48 passed, 0 failed; Ruff passed | User commit pending |
-| 07 | Deduplication and webhook idempotency | NOT_STARTED | 0% | Pending | — |
+| 07 | Deduplication and webhook idempotency | COMPLETED | 100% | 55 passed, 0 failed; Ruff passed | User commit pending |
 | 08 | LLM provider integration and structured extraction | NOT_STARTED | 0% | Pending | — |
 | 09 | Qualification and clarification workflow | NOT_STARTED | 0% | Pending | — |
 | 10 | Deterministic scoring engine | NOT_STARTED | 0% | Pending | — |

@@ -1,11 +1,9 @@
 # Agent Handoff
 
-- Current step: Step 06 normalization complete; Step 07 not authorized.
-- Implemented: Instagram/website normalization, reusable contact cleaners, deterministic event-derived UUID5 candidate IDs, persisted-event normalization and database-failure endpoint test.
-- Verification: 48 passed, 0 failed; Ruff passed; one Starlette HTTPX TestClient deprecation warning.
-- Database failure test verifies generic 503, no credential leak and no persisted partial event.
-- Docs/reports: `docs/normalization.md`, six subtask reports and final report in `reports/step_06/`.
-- Limitations: phone normalization does not infer country; IDs identify source events only, not deduplication; CRM creation remains later work.
-- Contract changes: none.
-- Git: no commit attempted.
-- Next action: await Step 07 authorization.
+- Current step: Step 07 finalized; Step 08 not authorized.
+- Implemented: exact email/international phone/Instagram sender matching, CRM resolution, conflict human-review marker, existing lead protection, replay handling, bounded identity uniqueness recovery.
+- Recovery rolls back and retries once only for lead identity uniqueness violations; captured event is committed first and re-read during retry. Unrelated IntegrityErrors propagate.
+- Verification: 55 passed, 0 failed; Ruff passed; one Starlette warning. Deterministic two-session failure injection verified committed winner and loser recovery.
+- Limitation: no simultaneous-writer stress test; SQLite serializes writes. Full channel matrix has limited endpoint-level coverage.
+- Contract changes: none. Git commit not attempted.
+- Next action: await Step 08 authorization.

@@ -44,9 +44,12 @@ def test_capture_both_sources_persists_only_inbound_events(capture_client):
         events = session.query(WebhookEvent).all()
         assert len(events) == 2
         assert {event.source for event in events} == {"INSTAGRAM", "WEBSITE"}
-        assert all(event.payload_json and event.processing_status == "RECEIVED" for event in events)
+        assert all(
+            event.payload_json and event.processing_status == "IDENTITY_RESOLVED"
+            for event in events
+        )
         assert all(event.received_at.tzinfo in (None, timezone.utc) for event in events)
-        assert session.query(LeadRecord).count() == 0
+        assert session.query(LeadRecord).count() == 2
         assert session.query(OutboundAction).count() == 0
         assert session.query(AuditLog).count() == 0
 

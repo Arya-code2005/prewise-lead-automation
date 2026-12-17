@@ -19,3 +19,5 @@
 
 - Step 06 uses a fixed UUID5 namespace and source plus internal event ID for a stable candidate lead ID; it is not a deduplication key across events/channels.
 - Unprefixed phone numbers are retained as digits without assuming a default country.
+
+- Identity conflicts are retained as captured webhook events with an explicit human-review marker, rather than merging or mutating either CRM lead.

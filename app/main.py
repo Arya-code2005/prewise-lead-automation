@@ -4,6 +4,7 @@ from fastapi import Depends, FastAPI, HTTPException
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app.capture.resolution import IdentityResolutionService
 from app.capture.schemas import InstagramPayload, WebsitePayload
 from app.capture.service import CaptureService
 from app.repositories.database import build_engine, create_session_factory, initialize_database
@@ -51,7 +52,17 @@ def capture_instagram(
     try:
         receipt = service.capture_instagram(payload)
         service.webhooks.session.commit()
-        return {"event_id": receipt.event_id, "source": receipt.source, "status": receipt.status}
+        resolution = IdentityResolutionService(service.webhooks.session).resolve_event(
+            __import__("uuid").UUID(receipt.event_id)
+        )
+        service.webhooks.session.commit()
+        return {
+            "event_id": receipt.event_id,
+            "source": receipt.source,
+            "status": receipt.status,
+            "lead_id": str(resolution.lead_id) if resolution.lead_id else None,
+            "resolution": resolution.outcome.value,
+        }
     except IntegrityError as exc:
         service.webhooks.session.rollback()
         raise HTTPException(status_code=409, detail="Event already received") from exc
@@ -67,7 +78,17 @@ def capture_website(
     try:
         receipt = service.capture_website(payload)
         service.webhooks.session.commit()
-        return {"event_id": receipt.event_id, "source": receipt.source, "status": receipt.status}
+        resolution = IdentityResolutionService(service.webhooks.session).resolve_event(
+            __import__("uuid").UUID(receipt.event_id)
+        )
+        service.webhooks.session.commit()
+        return {
+            "event_id": receipt.event_id,
+            "source": receipt.source,
+            "status": receipt.status,
+            "lead_id": str(resolution.lead_id) if resolution.lead_id else None,
+            "resolution": resolution.outcome.value,
+        }
     except IntegrityError as exc:
         service.webhooks.session.rollback()
         raise HTTPException(status_code=409, detail="Event already received") from exc
