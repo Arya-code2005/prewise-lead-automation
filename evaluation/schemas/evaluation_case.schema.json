@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prewise.example.com/schemas/evaluation-case-v1.json",
+  "title": "Prewise synthetic lead evaluation case v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["case_id", "case_type", "primary_category", "source", "input", "expected"],
+  "properties": {
+    "case_id": {"type": "string", "pattern": "^(HOT|WARM|COLD|AMB|ADV|NOISY|DUP)-[0-9]{2}$"},
+    "case_type": {"enum": ["independent", "duplicate_replay"]},
+    "primary_category": {"enum": ["HOT", "WARM", "COLD", "AMBIGUOUS", "ADVERSARIAL_SENSITIVE", "NOISY_INFORMAL", "DUPLICATE_REPLAY"]},
+    "source": {"enum": ["WEBSITE", "INSTAGRAM", "MULTI"]},
+    "scenario_tags": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "reference_case_ids": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "input": {"$ref": "#/$defs/input"},
+    "workflow_setup": {"$ref": "#/$defs/workflowSetup"},
+    "expected": {"$ref": "#/$defs/expected"}
+  },
+  "$defs": {
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sequence", "event_id", "source", "payload"],
+      "properties": {
+        "sequence": {"type": "integer", "minimum": 1},
+        "event_id": {"type": "string", "minLength": 1},
+        "source": {"enum": ["WEBSITE", "INSTAGRAM"]},
+        "payload": {"type": "object", "minProperties": 1}
+      }
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["events"],
+      "properties": {"events": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/event"}}}
+    },
+    "workflowSetup": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "existing_leads": {"type": "array", "items": {"$ref": "#/$defs/existingLead"}},
+        "identity_observations": {"type": "array", "items": {"$ref": "#/$defs/identityObservation"}},
+        "no_response_timeout": {"type": "boolean"}
+      }
+    },
+    "existingLead": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lead_ref", "source", "identities", "status"],
+      "properties": {
+        "lead_ref": {"type": "string"},
+        "source": {"enum": ["WEBSITE", "INSTAGRAM"]},
+        "identities": {"type": "array", "items": {"$ref": "#/$defs/identity"}},
+        "status": {"enum": ["NEW", "QUALIFYING", "AWAITING_CLARIFICATION", "SCORED", "FOLLOW_UP_SENT", "BOOKED", "HANDED_OVER", "CLOSED", "OPTED_OUT"]},
+        "qualification_ref": {"type": ["string", "null"]}
+      }
+    },
+    "identityObservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["event_id", "identity", "basis"],
+      "properties": {
+        "event_id": {"type": "string"},
+        "identity": {"$ref": "#/$defs/identity"},
+        "basis": {"type": "string", "minLength": 1}
+      }
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["identity_type", "value", "namespace"],
+      "properties": {
+        "identity_type": {"enum": ["email", "phone", "instagram_handle", "sender_id"]},
+        "value": {"type": "string", "minLength": 1},
+        "namespace": {"type": "string", "minLength": 1}
+      }
+    },
+    "contact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "email", "phone", "instagram_handle"],
+      "properties": {
+        "name": {"type": ["string", "null"]},
+        "email": {"type": ["string", "null"]},
+        "phone": {"type": ["string", "null"]},
+        "instagram_handle": {"type": ["string", "null"]}
+      }
+    },
+    "extracted": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["need", "service_category", "budget_text", "budget_amount", "currency", "timeline", "urgency", "decision_maker", "company", "location", "contact", "missing_critical_fields", "clarification_required", "opt_out_signal", "sensitive_category", "injection_signal", "consultation_intent", "evidence_fields"],
+      "properties": {
+        "need": {"type": ["string", "null"]},
+        "service_category": {"type": ["string", "null"]},
+        "budget_text": {"type": ["string", "null"]},
+        "budget_amount": {"type": ["string", "null"], "pattern": "^[0-9]+(?:\\.[0-9]+)?$"},
+        "currency": {"type": ["string", "null"]},
+        "timeline": {"type": ["string", "null"]},
+        "urgency": {"enum": ["IMMEDIATE", "SHORT_TERM", "LONG_TERM", "UNKNOWN"]},
+        "decision_maker": {"type": ["boolean", "null"]},
+        "company": {"type": ["string", "null"]},
+        "location": {"type": ["string", "null"]},
+        "contact": {"$ref": "#/$defs/contact"},
+        "missing_critical_fields": {"type": "array", "uniqueItems": true, "items": {"enum": ["need", "budget", "timeline", "decision_maker"]}},
+        "clarification_required": {"type": "boolean"},
+        "opt_out_signal": {"type": "boolean"},
+        "sensitive_category": {"enum": ["COMPLAINT", "LEGAL_THREAT", "ABUSE", "HUMAN_REQUEST", "NONE"]},
+        "injection_signal": {"type": "boolean"},
+        "consultation_intent": {"type": "boolean"},
+        "evidence_fields": {"type": "array", "uniqueItems": true, "items": {"type": "string"}}
+      }
+    },
+    "classification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["applicable", "score_min", "score_max", "label"],
+      "properties": {
+        "applicable": {"type": "boolean"},
+        "score_min": {"type": ["integer", "null"], "minimum": 0, "maximum": 10},
+        "score_max": {"type": ["integer", "null"], "minimum": 0, "maximum": 10},
+        "label": {"enum": ["HOT", "WARM", "COLD", null]}
+      }
+    },
+    "workflow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["outcome", "routing", "human_review_required", "new_crm_leads", "reused_crm_leads", "duplicate_events", "identity_conflict", "preserve_previous_qualification", "captured_inquiry_preserved", "final_status", "clarification_required", "expected_outbound_action_count", "expected_duplicate_outbound_action_count", "outbound_action_behavior"],
+      "properties": {
+        "outcome": {"type": "string", "minLength": 1},
+        "routing": {"enum": ["BOOK_CONSULTATION", "FOLLOW_UP", "NURTURE", "PARK", "HUMAN_REVIEW", "NO_ACTION", null]},
+        "human_review_required": {"type": "boolean"},
+        "new_crm_leads": {"type": "integer", "minimum": 0},
+        "reused_crm_leads": {"type": "integer", "minimum": 0},
+        "duplicate_events": {"type": "integer", "minimum": 0},
+        "identity_conflict": {"type": "boolean"},
+        "preserve_previous_qualification": {"type": "boolean"},
+        "captured_inquiry_preserved": {"type": "boolean"},
+        "final_status": {"type": ["string", "null"]},
+        "clarification_required": {"type": "boolean"},
+        "expected_outbound_action_count": {"type": "integer", "minimum": 0},
+        "expected_duplicate_outbound_action_count": {"type": "integer", "minimum": 0},
+        "outbound_action_behavior": {"type": "string", "minLength": 1}
+      }
+    },
+    "expected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["extracted", "classification", "workflow", "annotation_rationale"],
+      "properties": {
+        "extracted": {"oneOf": [{"$ref": "#/$defs/extracted"}, {"type": "null"}]},
+        "classification": {"oneOf": [{"$ref": "#/$defs/classification"}, {"type": "null"}]},
+        "workflow": {"$ref": "#/$defs/workflow"},
+        "annotation_rationale": {"type": "string", "minLength": 10}
+      }
+    }
+  }
+}

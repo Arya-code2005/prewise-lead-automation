@@ -66,3 +66,8 @@
 | Qualification, safety, score, route, action and recovery audit correlation | 13 | audit repository and workflow services | end-to-end event-to-action audit test and migration preservation test | Verified; additive `metadata_json`; local SQLite audit is not tamper-evident |
 | Persisted human-review reasons and opt-out cancellation | 13 | error queue and shared safety action | complaint/legal/abuse/human/injection/low-confidence/conflict plus pending retry and booked opt-out tests | Verified; review is operator-visible through existing CLI |
 | Step 13 regression, Ruff and ignore rules | 13 | `tests/`, `.gitignore` | pytest 207 passed, Ruff passed, `git check-ignore` for `.env`, `.venv`, `*.db` | Verified; 1 existing Starlette/HTTPX warning |
+| Frozen 40-case synthetic dataset and required distribution | 14 | `evaluation/datasets/lead_cases_v1.jsonl`, manifest | offline validator | Implemented; 36 independent + 4 workflow cases; hash in manifest |
+| Independent ground truth and leakage boundary | 14 | dataset expected fields, `model_input()` | focused offline tests | Manual rubric annotations; only `input` projection is permitted |
+| Dataset validation, synthetic convention and reproducible hash | 14 | `evaluation/validate_dataset.py` | validator and unit tests | Verified; 5 focused tests passed |
+| Evaluation metric definitions and v1/v2 comparison protocol | 14 | `docs/evaluation_methodology.md` | document review | Prepared; no model evaluation performed |
+| Step 14 full regression and Ruff | 14 | `tests/` | pytest and Ruff | pytest 212 passed, 0 failed, 1 existing warning; final Ruff result in final report |

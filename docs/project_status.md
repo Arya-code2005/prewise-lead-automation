@@ -15,7 +15,7 @@
 | 11 | Routing and simulated automated actions | COMPLETED | 100% | 177 passed, 0 failed, 1 existing warning; Ruff passed; local changes uncommitted |
 | 12 | Reliability, retries, and recovery | COMPLETED | 100% | User reports 190 passed, Ruff passed, committed at `adae87f` on `main` |
 | 13 | Guardrails, privacy, and audit logs | COMPLETED | 100% | Codex verification: 207 passed, 0 failed, 1 existing warning; Ruff passed; local changes uncommitted |
-| 14 | Synthetic dataset and evaluation harness | NOT_STARTED | 0% | Awaiting authorization |
+| 14 | Synthetic dataset and evaluation harness | IMPLEMENTED | 100% | 40 synthetic scenarios; offline validator passed; 212 tests passed, 1 existing warning; Ruff passed |
 | 15 | Prompt comparison and failure analysis | NOT_STARTED | 0% | Awaiting authorization |
 | 16 | Documentation and product requirements | NOT_STARTED | 0% | Awaiting authorization |
 | 17 | Integration testing and final bug fixes | NOT_STARTED | 0% | Awaiting authorization |
@@ -36,3 +36,5 @@ Step 12 implements bounded classified retries, deferred Retry-After handling, sa
 Codex-executed Step 11 verification used isolated temporary SQLite databases, FakeLLMClient, and simulated-only adapters. Full suite: 177 passed, 0 failed, with one existing Starlette/HTTPX TestClient deprecation warning. Ruff: all checks passed. The offline CLI HOT workflow and explicit booking-selection commands succeeded. No live Gemini call, real message, production calendar call, or Git commit was made during Step 11.
 
 Step 12 verification and checkpoint were user-reported: 190 passed, Ruff passed, commit `adae87f` on `main`. Codex-executed Step 13 verification: `.venv\Scripts\python.exe -m pytest -v` reported 207 passed, 0 failed, and one non-blocking Starlette/HTTPX TestClient deprecation warning; Ruff passed. Tests used synthetic inputs, isolated SQLite, fake LLM, and simulated adapters. No live provider call, real message, or booking was performed. Step 13 changes are local and uncommitted on `main` at base `adae87f`.
+
+Step 14 added the frozen synthetic dataset at `evaluation/datasets/lead_cases_v1.jsonl` (40 records: 36 independent and 4 replay/dedup cases). The final manifest SHA-256 is `74e0d35ec3c49792140da6f7c577dcc52482efa7f3d6102115d8ee2bf67044d2`. Ground truth is manually rubric-annotated; no live Gemini call or model evaluation occurred. Codex ran the full suite: 212 passed, 0 failed, 1 existing Starlette/HTTPX TestClient warning. Focused dataset tests: 5 passed; offline dataset validator and Ruff passed. Step 15 has not started.

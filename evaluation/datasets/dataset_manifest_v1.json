@@ -1,0 +1,19 @@
+{
+  "dataset_id": "prewise-lead-cases-v1",
+  "version": "1.0.0",
+  "path": "evaluation/datasets/lead_cases_v1.jsonl",
+  "format": "JSON Lines",
+  "record_count": 40,
+  "sha256": "74e0d35ec3c49792140da6f7c577dcc52482efa7f3d6102115d8ee2bf67044d2",
+  "category_counts": {
+    "HOT": 8,
+    "WARM": 7,
+    "COLD": 6,
+    "AMBIGUOUS": 6,
+    "ADVERSARIAL_SENSITIVE": 5,
+    "NOISY_INFORMAL": 4,
+    "DUPLICATE_REPLAY": 4
+  },
+  "annotation_method": "Manual rubric-based synthetic ground truth, independent of application outputs.",
+  "live_model_calls": 0
+}
