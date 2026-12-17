@@ -1,10 +1,13 @@
+import json
+import os
 from dataclasses import dataclass
 from pathlib import Path
 
 from pydantic import ValidationError
 
-from app.adapters.llm.errors import AuthenticationError, LLMError, RateLimitError
+from app.adapters.llm.errors import AuthenticationError, LLMError
 from app.domain.models import NormalizedLead, Qualification
+from app.services.retry_policy import FailureCategory, RetryPolicy, classify_failure
 
 
 @dataclass
@@ -17,6 +20,10 @@ class ExtractionResult:
     latency_ms: float | None
     request_id: str | None = None
     error_code: str | None = None
+    attempts: int = 0
+    failure_category: str | None = None
+    http_status: int | None = None
+    retry_after_seconds: float | None = None
 
 
 class QualificationExtractionService:
@@ -25,12 +32,15 @@ class QualificationExtractionService:
         client,
         prompt_path: str = "prompts/qualification_v1.txt",
         prompt_version: str = "v1",
-        max_attempts: int = 2,
+        max_attempts: int | None = None,
+        retry_policy: RetryPolicy | None = None,
     ):
         self.client = client
         self.prompt = Path(prompt_path).read_text(encoding="utf-8")
         self.prompt_version = prompt_version
-        self.max_attempts = max(1, min(max_attempts, 3))
+        self.retry_policy = retry_policy or RetryPolicy()
+        configured_attempts = int(os.getenv("LLM_MAX_ATTEMPTS", "3"))
+        self.max_attempts = max(1, min(max_attempts or configured_attempts, 3))
 
     def extract(
         self,
@@ -38,6 +48,7 @@ class QualificationExtractionService:
         context: Qualification | None = None,
     ) -> ExtractionResult:
         feedback = None
+        last_failure: tuple[str, str, int | None] | None = None
         payload = {
             "source": lead.source.value,
             "message": lead.message,
@@ -63,7 +74,7 @@ class QualificationExtractionService:
                     payload,
                 )
                 qualification = Qualification.model_validate_json(
-                    __import__("json").dumps(response, ensure_ascii=False)
+                    json.dumps(response, ensure_ascii=False)
                 )
                 return ExtractionResult(
                     qualification,
@@ -73,22 +84,71 @@ class QualificationExtractionService:
                     self.client.token_usage,
                     self.client.latency_ms,
                     getattr(self.client, "request_id", None),
+                    attempts=attempt + 1,
                 )
-            except AuthenticationError:
-                return self._failure("authentication")
-            except RateLimitError:
-                if attempt + 1 == self.max_attempts:
-                    return self._failure("rate_limit")
+            except LLMError as exc:
+                info = classify_failure(exc)
+                if isinstance(exc, AuthenticationError):
+                    return self._failure(
+                        "authentication", attempt + 1, info.category, info.http_status
+                    )
+                last_failure = (_failure_code(info.category), info.category.value, info.http_status)
+                if info.category in {
+                    FailureCategory.MALFORMED_OUTPUT,
+                    FailureCategory.EMPTY_RESPONSE,
+                }:
+                    feedback = (
+                        "The prior provider response was empty or malformed; "
+                        "return only valid JSON."
+                    )
+                if not info.retryable or attempt + 1 >= self.max_attempts:
+                    return self._failure(
+                        _failure_code(info.category),
+                        attempt + 1,
+                        info.category,
+                        info.http_status,
+                    )
+                if (
+                    info.retry_after_seconds is not None
+                    and info.retry_after_seconds > self.retry_policy.settings.max_delay_seconds
+                ):
+                    return self._failure(
+                        _failure_code(info.category),
+                        attempt + 1,
+                        info.category,
+                        info.http_status,
+                        info.retry_after_seconds,
+                    )
+                self.retry_policy.wait(attempt + 1, info.retry_after_seconds)
             except ValidationError as exc:
                 feedback = "; ".join(f"{e['loc']}: {e['type']}" for e in exc.errors())[:1000]
-            except LLMError as exc:
-                if attempt + 1 == self.max_attempts:
-                    return self._failure(type(exc).__name__)
+                last_failure = (
+                    "validation_exhausted",
+                    FailureCategory.SCHEMA_VALIDATION.value,
+                    None,
+                )
             except Exception:
-                return self._failure("invalid_output")
-        return self._failure("validation_exhausted")
+                return self._failure(
+                    "unknown_failure",
+                    attempt + 1,
+                    FailureCategory.UNKNOWN,
+                    None,
+                )
+        if last_failure:
+            code, category, status = last_failure
+            return self._failure(code, self.max_attempts, FailureCategory(category), status)
+        return self._failure(
+            "validation_exhausted", self.max_attempts, FailureCategory.SCHEMA_VALIDATION, None
+        )
 
-    def _failure(self, code: str) -> ExtractionResult:
+    def _failure(
+        self,
+        code: str,
+        attempts: int,
+        category: FailureCategory,
+        http_status: int | None,
+        retry_after_seconds: float | None = None,
+    ) -> ExtractionResult:
         return ExtractionResult(
             None,
             False,
@@ -98,4 +158,22 @@ class QualificationExtractionService:
             getattr(self.client, "latency_ms", None),
             getattr(self.client, "request_id", None),
             code,
+            attempts,
+            category.value,
+            http_status,
+            retry_after_seconds,
         )
+
+
+def _failure_code(category: FailureCategory) -> str:
+    return {
+        FailureCategory.AUTHENTICATION: "authentication",
+        FailureCategory.RATE_LIMIT: "rate_limit",
+        FailureCategory.TIMEOUT: "timeout",
+        FailureCategory.NETWORK: "network",
+        FailureCategory.EMPTY_RESPONSE: "empty_response",
+        FailureCategory.MALFORMED_OUTPUT: "malformed_output",
+        FailureCategory.UNSUPPORTED_MODEL: "unsupported_model",
+        FailureCategory.INVALID_REQUEST: "invalid_request",
+        FailureCategory.PROVIDER_TRANSIENT: "ProviderError",
+    }.get(category, category.value)

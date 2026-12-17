@@ -110,6 +110,8 @@ class OutboundActionRepository:
 
 
 class ErrorQueueRepository:
+    OPEN_STATUSES = ("PENDING", "PROCESSING", "EXHAUSTED", "HUMAN_REVIEW")
+
     def __init__(self, session: Session):
         self.session = session
 
@@ -123,16 +125,42 @@ class ErrorQueueRepository:
         attempt_count: int = 0,
         max_attempts: int = 3,
         retry_eligible_at: datetime | None = None,
+        action_id: UUID | None = None,
+        recovery_metadata: dict | None = None,
+        failure_status: str = "PENDING",
     ) -> ErrorQueueRecord:
+        query = select(ErrorQueueRecord).where(
+            ErrorQueueRecord.operation_type == operation_type,
+            ErrorQueueRecord.failure_status.in_(self.OPEN_STATUSES),
+        )
+        query = query.where(
+            ErrorQueueRecord.lead_id == (str(lead_id) if lead_id else None),
+            ErrorQueueRecord.event_id == (str(event_id) if event_id else None),
+            ErrorQueueRecord.action_id == (str(action_id) if action_id else None),
+        )
+        existing = self.session.scalar(query)
+        if existing is not None:
+            existing.attempt_count = max(existing.attempt_count, attempt_count)
+            existing.max_attempts = max_attempts
+            existing.retry_eligible_at = retry_eligible_at
+            existing.recovery_metadata = _redact(recovery_metadata)
+            existing.failure_status = failure_status
+            existing.error_code = error_code
+            existing.description = _redact(description[:2000])
+            self.session.flush()
+            return existing
         row = ErrorQueueRecord(
             lead_id=str(lead_id) if lead_id else None,
             event_id=str(event_id) if event_id else None,
+            action_id=str(action_id) if action_id else None,
             operation_type=operation_type,
             error_code=error_code,
             description=_redact(description[:2000]),
             attempt_count=attempt_count,
             max_attempts=max_attempts,
             retry_eligible_at=retry_eligible_at,
+            recovery_metadata=_redact(recovery_metadata),
+            failure_status=failure_status,
         )
         self.session.add(row)
         self.session.flush()
@@ -140,6 +168,45 @@ class ErrorQueueRepository:
 
     def get(self, error_id: UUID) -> ErrorQueueRecord | None:
         return self.session.get(ErrorQueueRecord, str(error_id))
+
+    def unresolved(self, limit: int = 100) -> list[ErrorQueueRecord]:
+        return list(
+            self.session.scalars(
+                select(ErrorQueueRecord)
+                .where(ErrorQueueRecord.failure_status.in_(self.OPEN_STATUSES))
+                .order_by(ErrorQueueRecord.created_at)
+                .limit(max(1, min(limit, 1000)))
+            ).all()
+        )
+
+    def resolve_for_action(self, action_id: UUID, attempt_count: int | None = None) -> int:
+        rows = self.session.scalars(
+            select(ErrorQueueRecord).where(
+                ErrorQueueRecord.action_id == str(action_id),
+                ErrorQueueRecord.failure_status.in_(self.OPEN_STATUSES),
+            )
+        ).all()
+        for row in rows:
+            row.failure_status = "RESOLVED"
+            row.retry_eligible_at = None
+            if attempt_count is not None:
+                row.attempt_count = max(row.attempt_count, attempt_count)
+        self.session.flush()
+        return len(rows)
+
+    def resolve_for_event(self, event_id: UUID, operation_type: str | None = None) -> int:
+        query = select(ErrorQueueRecord).where(
+            ErrorQueueRecord.event_id == str(event_id),
+            ErrorQueueRecord.failure_status.in_(self.OPEN_STATUSES),
+        )
+        if operation_type:
+            query = query.where(ErrorQueueRecord.operation_type == operation_type)
+        rows = self.session.scalars(query).all()
+        for row in rows:
+            row.failure_status = "RESOLVED"
+            row.retry_eligible_at = None
+        self.session.flush()
+        return len(rows)
 
 
 class AuditLogRepository:

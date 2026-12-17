@@ -1,13 +1,14 @@
 """Durable local action reservations, simulated delivery and simulated booking."""
 
 import json
+import logging
 import os
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from uuid import UUID
 
-from sqlalchemy import select
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy import select, update
+from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.adapters.calendar.simulated import SimulatedCalendarClient
@@ -18,9 +19,17 @@ from app.domain.state_machine import can_transition
 from app.repositories.action_ledger import ActionLedgerRepository, action_result_from_record
 from app.repositories.database import session_scope
 from app.repositories.lead_repository import SqlAlchemyLeadRepository
-from app.repositories.models import ActivityRecord, LeadRecord, OutboundAction, WebhookEvent
+from app.repositories.models import (
+    ActivityRecord,
+    ErrorQueueRecord,
+    LeadRecord,
+    OutboundAction,
+    WebhookEvent,
+)
+from app.repositories.supporting import ErrorQueueRepository
 from app.services.lead_transition import LeadTransitionService
 from app.services.message_templates import RenderedMessage
+from app.services.retry_policy import RetryPolicy
 from app.services.routing import route_lead
 
 _MESSAGE_TYPES = {
@@ -37,6 +46,7 @@ _MESSAGE_ROUTES = {
     "cold_nurture": RouteType.NURTURE,
     "consultation_confirmation": RouteType.BOOK_CONSULTATION,
 }
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -44,6 +54,13 @@ class BookingExecution:
     outcome: str
     booking: ActionResult | None = None
     confirmation: ActionResult | None = None
+    requires_human_review: bool = False
+
+
+@dataclass(frozen=True)
+class ActionRecoveryResult:
+    outcome: str
+    action: ActionResult | None = None
     requires_human_review: bool = False
 
 
@@ -58,6 +75,7 @@ class ActionOrchestrationService:
         calendar_client: SimulatedCalendarClient | None = None,
         max_messages_per_lead: int | None = None,
         cold_nurture_enabled: bool = False,
+        retry_policy: RetryPolicy | None = None,
     ):
         self.session_factory = session_factory
         self.messaging_failure_mode = messaging_failure_mode
@@ -69,6 +87,7 @@ class ActionOrchestrationService:
             else int(os.getenv("MAX_AUTOMATED_MESSAGES_PER_LEAD", "3")),
         )
         self.cold_nurture_enabled = cold_nurture_enabled
+        self.retry_policy = retry_policy or RetryPolicy()
 
     def record_decision(self, decision: RoutingDecision, event_id: UUID | None = None) -> None:
         with session_scope(self.session_factory) as session:
@@ -231,6 +250,15 @@ class ActionOrchestrationService:
                         "Simulated WARM follow-up delivered",
                         "action_orchestrator",
                     )
+            if result.status == ActionStatus.FAILED:
+                self._queue_action_failure(
+                    session,
+                    reserved,
+                    retryable=True,
+                    failure_category="temporary_messaging_failure",
+                )
+            else:
+                ErrorQueueRepository(session).resolve_for_action(UUID(reserved.id))
             result = action_result_from_record(reserved)
         return result
 
@@ -299,7 +327,13 @@ class ActionOrchestrationService:
                             lead_id,
                             "CALENDAR_BOOKING",
                             slot_key,
-                            json.dumps({"slot": slot.isoformat()}, sort_keys=True),
+                            json.dumps(
+                                {
+                                    "slot": slot.isoformat(),
+                                    "event_id": str(event_id) if event_id else None,
+                                },
+                                sort_keys=True,
+                            ),
                         )
                 except IntegrityError:
                     conflict = ledger.get(slot_key)
@@ -361,6 +395,17 @@ class ActionOrchestrationService:
                                 "meeting_provider": "SIMULATED_TEAMS",
                             },
                         )
+                    )
+                    ErrorQueueRepository(session).resolve_for_action(UUID(reserved.id))
+                else:
+                    retryable = result.error != "selected simulated slot is unavailable"
+                    self._queue_action_failure(
+                        session,
+                        reserved,
+                        retryable=retryable,
+                        failure_category=(
+                            "temporary_calendar_failure" if retryable else "business_validation"
+                        ),
                     )
             booking = result
             if result.status != ActionStatus.SUCCESS:
@@ -476,6 +521,384 @@ class ActionOrchestrationService:
             self._record_action_activity(session, lead_id, row, reason)
             self._handover_if_allowed(session, session.get(LeadRecord, str(lead_id)), reason)
             return action_result_from_record(row)
+
+    def retry_action(self, action_id: UUID) -> ActionRecoveryResult:
+        try:
+            return self._retry_action(action_id)
+        except OperationalError as exc:
+            logger.warning(
+                "action recovery database unavailable action_id=%s error_type=%s",
+                action_id,
+                type(exc).__name__,
+            )
+            return ActionRecoveryResult("DATABASE_UNAVAILABLE", requires_human_review=True)
+
+    def _retry_action(self, action_id: UUID) -> ActionRecoveryResult:
+        """Retry only definitively failed, still-eligible simulated actions."""
+        event_id = None
+        with session_scope(self.session_factory) as session:
+            action = session.get(OutboundAction, str(action_id))
+            if action is None:
+                return ActionRecoveryResult("ACTION_NOT_FOUND")
+            if action.status == "SUCCESS":
+                return ActionRecoveryResult("ALREADY_RESOLVED", action_result_from_record(action))
+            if action.status == "PENDING":
+                self._queue_uncertain_action(session, action)
+                return ActionRecoveryResult(
+                    "UNKNOWN_OUTCOME_REQUIRES_REVIEW", requires_human_review=True
+                )
+            resolved_error = session.scalar(
+                select(ErrorQueueRecord.id).where(
+                    ErrorQueueRecord.action_id == str(action_id),
+                    ErrorQueueRecord.failure_status == "RESOLVED",
+                )
+            )
+            if resolved_error:
+                return ActionRecoveryResult(
+                    "ERROR_ALREADY_RESOLVED", action_result_from_record(action)
+                )
+            if action.status != "FAILED":
+                return ActionRecoveryResult(
+                    "ACTION_NOT_RETRYABLE", action_result_from_record(action)
+                )
+
+            lead_id = UUID(action.lead_id)
+            row = session.get(LeadRecord, action.lead_id)
+            queue_record = session.scalar(
+                select(ErrorQueueRecord)
+                .where(
+                    ErrorQueueRecord.action_id == str(action_id),
+                    ErrorQueueRecord.failure_status == "PENDING",
+                )
+                .order_by(ErrorQueueRecord.created_at.desc())
+            )
+            if queue_record and queue_record.retry_eligible_at:
+                due = queue_record.retry_eligible_at
+                if due.tzinfo is None or due.utcoffset() is None:
+                    due = due.replace(tzinfo=timezone.utc)
+                if due > datetime.now(timezone.utc):
+                    return ActionRecoveryResult("RETRY_NOT_DUE", action_result_from_record(action))
+                queue_record.failure_status = "PROCESSING"
+            max_attempts = self.retry_policy.settings.max_attempts
+            if action.attempt_count >= max_attempts:
+                self._queue_action_failure(
+                    session,
+                    action,
+                    retryable=False,
+                    failure_category="retry_exhausted",
+                )
+                self._handover_if_allowed(session, row, "Outbound retry attempt budget exhausted")
+                return ActionRecoveryResult(
+                    "RETRY_EXHAUSTED", action_result_from_record(action), True
+                )
+
+            retryable, category = self._retryable_action_failure(action)
+            if not retryable:
+                self._queue_action_failure(
+                    session, action, retryable=False, failure_category=category
+                )
+                self._handover_if_allowed(session, row, "Outbound failure requires human review")
+                return ActionRecoveryResult(
+                    "PERMANENT_FAILURE_REQUIRES_REVIEW",
+                    action_result_from_record(action),
+                    True,
+                )
+
+            payload = self._action_payload(action)
+            if payload is None:
+                self._queue_action_failure(
+                    session,
+                    action,
+                    retryable=False,
+                    failure_category="invalid_recovery_payload",
+                )
+                return ActionRecoveryResult("INVALID_RECOVERY_DATA", requires_human_review=True)
+
+            event_id = self._event_id_for_action(action, payload)
+            if action.action_type.startswith("MESSAGE_"):
+                kind = self._message_kind_for_type(action.action_type)
+                if kind is None:
+                    return ActionRecoveryResult("UNKNOWN_ACTION_TYPE", requires_human_review=True)
+                reason = self._action_block_reason(session, row, kind, event_id)
+                ledger = ActionLedgerRepository(session)
+                if reason:
+                    action.status = "SKIPPED"
+                    action.error = reason
+                    self._record_action_activity(session, lead_id, action, reason)
+                    self._queue_action_failure(
+                        session, action, retryable=False, failure_category="protected_status"
+                    )
+                    if "opt-out" in reason.casefold():
+                        self._mark_opted_out(session, row, reason)
+                    else:
+                        self._handover_if_allowed(session, row, reason)
+                    return ActionRecoveryResult(
+                        "ACTION_SKIPPED", action_result_from_record(action), True
+                    )
+                if ledger.message_count(lead_id) >= self.max_messages_per_lead:
+                    action.status = "SKIPPED"
+                    action.error = "message cap prevents retry"
+                    self._record_action_activity(session, lead_id, action, action.error)
+                    self._queue_action_failure(
+                        session, action, retryable=False, failure_category="message_cap"
+                    )
+                    self._handover_if_allowed(session, row, action.error)
+                    return ActionRecoveryResult(
+                        "MESSAGE_CAP_REACHED", action_result_from_record(action), True
+                    )
+            elif action.action_type == "CALENDAR_BOOKING":
+                slot_text = payload.get("slot")
+                try:
+                    slot = datetime.fromisoformat(slot_text).astimezone(timezone.utc)
+                except (TypeError, ValueError):
+                    return ActionRecoveryResult("INVALID_BOOKING_DATA", requires_human_review=True)
+                reason = self._booking_block_reason(session, row, event_id)
+                if reason or not self._slot_was_offered(session, lead_id, slot):
+                    reason = reason or "Selected slot was not offered"
+                    action.status = "SKIPPED"
+                    action.error = reason
+                    self._record_action_activity(session, lead_id, action, reason)
+                    self._queue_action_failure(
+                        session, action, retryable=False, failure_category="booking_not_eligible"
+                    )
+                    self._handover_if_allowed(session, row, reason)
+                    return ActionRecoveryResult(
+                        "BOOKING_SKIPPED", action_result_from_record(action), True
+                    )
+                other_booking = session.scalar(
+                    select(OutboundAction).where(
+                        OutboundAction.action_type == "CALENDAR_BOOKING",
+                        OutboundAction.idempotency_key == action.idempotency_key,
+                        OutboundAction.id != action.id,
+                        OutboundAction.status.in_(("PENDING", "SUCCESS")),
+                    )
+                )
+                if other_booking:
+                    action.status = "SKIPPED"
+                    action.error = "slot already reserved by another action"
+                    self._queue_action_failure(
+                        session, action, retryable=False, failure_category="slot_conflict"
+                    )
+                    return ActionRecoveryResult("SLOT_ALREADY_RESERVED", requires_human_review=True)
+            else:
+                return ActionRecoveryResult("UNKNOWN_ACTION_TYPE", requires_human_review=True)
+
+            current_attempt = action.attempt_count
+            claimed = session.execute(
+                update(OutboundAction)
+                .where(
+                    OutboundAction.id == str(action_id),
+                    OutboundAction.status == "FAILED",
+                    OutboundAction.attempt_count == current_attempt,
+                )
+                .values(
+                    status="PENDING",
+                    attempt_count=OutboundAction.attempt_count + 1,
+                    error=None,
+                )
+            )
+            if claimed.rowcount != 1:
+                return ActionRecoveryResult("RECOVERY_CLAIM_LOST", requires_human_review=True)
+            session.refresh(action)
+            action_type = action.action_type
+            idempotency_key = action.idempotency_key
+            stored_message = action.message
+            if action_type == "CALENDAR_BOOKING":
+                payload = self._action_payload(action) or {}
+                slot = datetime.fromisoformat(payload["slot"]).astimezone(timezone.utc)
+            else:
+                kind = self._message_kind_for_type(action_type)
+
+        # Recheck opt-out/status after the reservation transaction and immediately before use.
+        with session_scope(self.session_factory) as session:
+            row = session.get(LeadRecord, str(lead_id))
+            action = session.get(OutboundAction, str(action_id))
+            reason = (
+                self._booking_block_reason(session, row, event_id)
+                if action_type == "CALENDAR_BOOKING"
+                else self._action_block_reason(session, row, kind, event_id)
+            )
+            if reason:
+                action.status = "SKIPPED"
+                action.error = reason
+                self._record_action_activity(session, lead_id, action, reason)
+                self._queue_action_failure(
+                    session, action, retryable=False, failure_category="protected_status"
+                )
+                if "opt-out" in reason.casefold():
+                    self._mark_opted_out(session, row, reason)
+                else:
+                    self._handover_if_allowed(session, row, reason)
+                return ActionRecoveryResult(
+                    "ACTION_SKIPPED", action_result_from_record(action), True
+                )
+
+        if action_type == "CALENDAR_BOOKING":
+            result = SimulatedCalendarClient(failure_mode=self.calendar.failure_mode).book(
+                lead_id, slot, idempotency_key
+            )
+        else:
+            payload = self._action_payload_from_text(stored_message)
+            result = SimulatedMessagingClient(
+                lead_id,
+                failure_mode=self.messaging_failure_mode,
+                action_type=_MESSAGE_ROUTES[kind],
+            ).send(payload["content"], payload["recipient"], idempotency_key)
+
+        with session_scope(self.session_factory) as session:
+            action = session.get(OutboundAction, str(action_id))
+            ActionLedgerRepository(session).update_result(
+                action,
+                status=result.status.value,
+                external_reference=result.external_reference,
+                error=result.error,
+            )
+            self._record_action_activity(session, lead_id, action, result.status.value)
+            row = session.get(LeadRecord, str(lead_id))
+            if result.status == ActionStatus.SUCCESS:
+                ErrorQueueRepository(session).resolve_for_action(action_id, action.attempt_count)
+                if action_type == "CALENDAR_BOOKING":
+                    LeadTransitionService(session).transition(
+                        lead_id,
+                        LeadStatus.BOOKED,
+                        "Recovered simulated consultation booking",
+                        "recovery_service",
+                    )
+                    session.add(
+                        ActivityRecord(
+                            lead_id=str(lead_id),
+                            activity_type="CONSULTATION_BOOKED",
+                            description="Recovered simulated booking persisted",
+                            actor="recovery_service",
+                            metadata_json={
+                                "slot": slot.isoformat(),
+                                "booking_reference": result.external_reference,
+                                "meeting_provider": "SIMULATED_TEAMS",
+                            },
+                        )
+                    )
+                elif kind == "warm_followup" and row.status == LeadStatus.SCORED.value:
+                    LeadTransitionService(session).transition(
+                        lead_id,
+                        LeadStatus.FOLLOW_UP_SENT,
+                        "Recovered simulated WARM follow-up delivered",
+                        "recovery_service",
+                    )
+            else:
+                retryable = action_type == "CALENDAR_BOOKING" and result.error != (
+                    "selected simulated slot is unavailable"
+                )
+                self._queue_action_failure(
+                    session,
+                    action,
+                    retryable=retryable,
+                    failure_category=(
+                        "temporary_calendar_failure"
+                        if retryable
+                        else "temporary_messaging_failure"
+                        if action_type.startswith("MESSAGE_")
+                        else "business_validation"
+                    ),
+                )
+            return ActionRecoveryResult(
+                "RETRIED_SUCCESS" if result.status == ActionStatus.SUCCESS else "RETRY_FAILED",
+                action_result_from_record(action),
+                result.status != ActionStatus.SUCCESS and action.attempt_count >= max_attempts,
+            )
+
+    def _queue_action_failure(
+        self,
+        session: Session,
+        action: OutboundAction,
+        *,
+        retryable: bool,
+        failure_category: str,
+    ) -> None:
+        attempt = action.attempt_count
+        max_attempts = self.retry_policy.settings.max_attempts
+        eligible = retryable and attempt < max_attempts
+        due = (
+            datetime.now(timezone.utc) + timedelta(seconds=self.retry_policy.delay(attempt or 1))
+            if eligible
+            else None
+        )
+        payload = self._action_payload(action) or {}
+        event_id = self._event_id_for_action(action, payload)
+        ErrorQueueRepository(session).add(
+            "OUTBOUND_ACTION",
+            failure_category,
+            "Simulated action failed; provider payload is not stored",
+            lead_id=UUID(action.lead_id),
+            event_id=event_id,
+            action_id=UUID(action.id),
+            attempt_count=attempt,
+            max_attempts=max_attempts,
+            retry_eligible_at=due,
+            recovery_metadata={
+                "action_type": action.action_type,
+                "failure_category": failure_category,
+                "attempt": attempt,
+                "idempotency_key": action.idempotency_key,
+            },
+            failure_status=(
+                "EXHAUSTED"
+                if failure_category == "retry_exhausted"
+                else "PENDING"
+                if eligible
+                else "EXHAUSTED"
+                if retryable
+                else "HUMAN_REVIEW"
+            ),
+        )
+
+    def _queue_uncertain_action(self, session: Session, action: OutboundAction) -> None:
+        self._queue_action_failure(
+            session,
+            action,
+            retryable=False,
+            failure_category="unknown_execution_outcome",
+        )
+
+    @staticmethod
+    def _action_payload(action: OutboundAction) -> dict | None:
+        return ActionOrchestrationService._action_payload_from_text(action.message)
+
+    @staticmethod
+    def _action_payload_from_text(value: str | None) -> dict | None:
+        try:
+            payload = json.loads(value) if value else None
+        except (json.JSONDecodeError, TypeError):
+            return None
+        return payload if isinstance(payload, dict) else None
+
+    @staticmethod
+    def _message_kind_for_type(action_type: str) -> str | None:
+        return next((kind for kind, name in _MESSAGE_TYPES.items() if name == action_type), None)
+
+    @staticmethod
+    def _event_id_for_action(action: OutboundAction, payload: dict) -> UUID | None:
+        raw = payload.get("event_id")
+        if not raw:
+            pieces = action.idempotency_key.split(":")
+            raw = pieces[4] if len(pieces) >= 5 else None
+        try:
+            return UUID(raw) if raw else None
+        except (ValueError, TypeError):
+            return None
+
+    @staticmethod
+    def _retryable_action_failure(action: OutboundAction) -> tuple[bool, str]:
+        if (
+            action.action_type.startswith("MESSAGE_")
+            and action.error == "simulated delivery failure"
+        ):
+            return True, "temporary_messaging_failure"
+        if (
+            action.action_type == "CALENDAR_BOOKING"
+            and action.error == "simulated calendar booking failure"
+        ):
+            return True, "temporary_calendar_failure"
+        return False, "business_validation"
 
     def _existing_action(self, key: str) -> OutboundAction | None:
         with session_scope(self.session_factory) as session:

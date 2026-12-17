@@ -98,6 +98,7 @@ class WebhookEvent(Base):
     received_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=now_utc, nullable=False
     )
+    processing_started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     processed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     error_details: Mapped[str | None] = mapped_column(Text)
     payload_json: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
@@ -145,6 +146,7 @@ class ErrorQueueRecord(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
     lead_id: Mapped[str | None] = mapped_column(ForeignKey("leads.id"))
     event_id: Mapped[str | None] = mapped_column(ForeignKey("webhook_events.id"))
+    action_id: Mapped[str | None] = mapped_column(String(36))
     operation_type: Mapped[str] = mapped_column(String(64), nullable=False)
     error_code: Mapped[str] = mapped_column(String(64), nullable=False)
     description: Mapped[str] = mapped_column(Text, nullable=False)
@@ -152,6 +154,7 @@ class ErrorQueueRecord(Base):
     max_attempts: Mapped[int] = mapped_column(Integer, default=3, nullable=False)
     retry_eligible_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     failure_status: Mapped[str] = mapped_column(String(24), nullable=False, default="PENDING")
+    recovery_metadata: Mapped[dict | None] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=now_utc, nullable=False
     )

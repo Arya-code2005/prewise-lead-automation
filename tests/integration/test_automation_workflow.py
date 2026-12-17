@@ -22,6 +22,7 @@ from app.services.action_orchestration import ActionOrchestrationService
 from app.services.automation_workflow import LeadAutomationWorkflowService
 from app.services.qualification_extraction import QualificationExtractionService
 from app.services.qualification_workflow import QualificationWorkflowService
+from app.services.retry_policy import RetryPolicy, RetrySettings
 from app.services.routing import route_lead
 
 
@@ -89,6 +90,10 @@ def test_hot_workflow_booking_replay_and_confirmation_failure_are_distinct(workf
         )
         offered = json.loads(invitation.message)["offered_slots"]
     slot = datetime.fromisoformat(offered[0])
+    actions.retry_policy = RetryPolicy(
+        RetrySettings(max_attempts=3, initial_delay_seconds=0, max_delay_seconds=0),
+        sleep=lambda _delay: None,
+    )
     actions.messaging_failure_mode = True
     booking = service.handle_slot_selection(first.lead_id, slot, event_id)
     repeated = service.handle_slot_selection(first.lead_id, slot, event_id)
@@ -96,16 +101,31 @@ def test_hot_workflow_booking_replay_and_confirmation_failure_are_distinct(workf
     assert booking.booking.status == ActionStatus.SUCCESS
     assert booking.confirmation.status == ActionStatus.FAILED
     assert repeated.booking.idempotency_key == booking.booking.idempotency_key
+    actions.messaging_failure_mode = False
+    confirmation_retry = actions.retry_action(booking.confirmation.action_id)
+    assert confirmation_retry.outcome == "RETRIED_SUCCESS"
     with workflow_db() as session:
         row = session.get(LeadRecord, str(first.lead_id))
         assert row.status == LeadStatus.BOOKED.value
         assert session.query(OutboundAction).filter_by(action_type="CALENDAR_BOOKING").count() == 1
+        assert (
+            session.query(OutboundAction)
+            .filter_by(action_type="MESSAGE_BOOKING_CONFIRMATION", status="SUCCESS")
+            .count()
+            == 1
+        )
         assert (
             session.query(ActivityRecord)
             .filter_by(lead_id=str(first.lead_id), activity_type="CONSULTATION_BOOKED")
             .count()
             == 1
         )
+    optout_event = add_website_event(workflow_db, "STOP", email="hot@example.test", name="Mira")
+    opted_out = service.process_event(optout_event)
+    assert opted_out.action is None
+    with workflow_db() as session:
+        row = session.get(LeadRecord, str(first.lead_id))
+        assert row.status == LeadStatus.OPTED_OUT.value and row.opted_out
 
 
 def test_workflow_delivers_clarification_once_and_warm_followup_once(workflow_db):

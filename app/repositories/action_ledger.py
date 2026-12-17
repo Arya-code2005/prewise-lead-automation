@@ -64,7 +64,7 @@ class ActionLedgerRepository:
     def message_count(self, lead_id: UUID) -> int:
         return int(
             self.session.scalar(
-                select(func.count())
+                select(func.coalesce(func.sum(OutboundAction.attempt_count), 0))
                 .select_from(OutboundAction)
                 .where(
                     OutboundAction.lead_id == str(lead_id),

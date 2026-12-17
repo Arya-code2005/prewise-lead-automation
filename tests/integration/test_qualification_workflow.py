@@ -1,9 +1,12 @@
+import json
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from uuid import UUID
 
 import pytest
 
 from app.adapters.llm.clients import FakeLLMClient
+from app.capture.resolution import IdentityResolutionService
 from app.domain.enums import LeadStatus, SensitiveCategory
 from app.domain.models import Qualification
 from app.repositories.database import (
@@ -16,12 +19,13 @@ from app.repositories.lead_repository import SqlAlchemyLeadRepository
 from app.repositories.models import (
     ActivityRecord,
     AuditLog,
+    ErrorQueueRecord,
     LeadRecord,
     OutboundAction,
     WebhookEvent,
 )
 from app.repositories.supporting import WebhookEventRepository
-from app.services.qualification_extraction import QualificationExtractionService
+from app.services.qualification_extraction import ExtractionResult, QualificationExtractionService
 from app.services.qualification_policy import check_completeness
 from app.services.qualification_workflow import QualificationWorkflowService
 
@@ -101,7 +105,7 @@ def test_success_persists_qualification_transition_evidence_and_audit(database):
     result = service.process_event(event_id)
     assert result.outcome == "QUALIFICATION_COMPLETE"
     assert result.status == LeadStatus.QUALIFYING.value
-    with database() as session:
+    with session_scope(database) as session:
         row = session.get(LeadRecord, str(result.lead_id))
         persisted = SqlAlchemyLeadRepository(session).get_qualification(result.lead_id)
         history = session.query(ActivityRecord).filter_by(lead_id=row.id).all()
@@ -116,6 +120,94 @@ def test_success_persists_qualification_transition_evidence_and_audit(database):
         assert audit.model_identifier == "fake" and audit.prompt_version == "v1"
         assert row.classification is None
         assert session.query(OutboundAction).count() == 0
+
+
+def test_long_retry_after_is_persisted_and_explicitly_recovered(database):
+    event_id = add_event(database, "Need a website redesign, budget 2500 USD, next month.")
+    service, _ = make_service(database, [complete()])
+    service.extraction.extract = lambda *_args, **_kwargs: ExtractionResult(
+        None,
+        False,
+        "fake",
+        "v1",
+        None,
+        12.0,
+        error_code="rate_limit",
+        attempts=1,
+        failure_category="rate_limit",
+        http_status=429,
+        retry_after_seconds=120,
+    )
+    deferred = service.process_event(event_id)
+    assert deferred.outcome == "RETRY_DEFERRED"
+    with session_scope(database) as session:
+        event = session.get(WebhookEvent, str(event_id))
+        lead = session.get(LeadRecord, event.lead_id)
+        queued = (
+            session.query(ErrorQueueRecord).filter_by(operation_type="QUALIFICATION_RETRY").one()
+        )
+        assert event.processing_status == "RETRY_PENDING"
+        assert lead.status == LeadStatus.QUALIFYING.value
+        assert queued.failure_status == "PENDING" and queued.retry_eligible_at is not None
+        queued.retry_eligible_at = datetime.now(timezone.utc) - timedelta(seconds=1)
+    service.extraction.extract = lambda *_args, **_kwargs: ExtractionResult(
+        Qualification.model_validate_json(json.dumps(complete())),
+        True,
+        "fake",
+        "v1",
+        None,
+        1.0,
+        attempts=1,
+    )
+    recovered = service.retry_deferred_event(event_id)
+    assert recovered.outcome == "QUALIFICATION_COMPLETE"
+    with database() as session:
+        assert (
+            session.query(ErrorQueueRecord)
+            .filter_by(operation_type="QUALIFICATION_RETRY", failure_status="RESOLVED")
+            .count()
+            == 1
+        )
+
+
+def test_stale_qualification_recovery_rechecks_state_and_reuses_existing_lead(database):
+    event_id = add_event(database, "Need a website redesign, budget 2500 USD, next month.")
+    with session_scope(database) as session:
+        IdentityResolutionService(session).resolve_event(event_id)
+        event = session.get(WebhookEvent, str(event_id))
+        lead = session.get(LeadRecord, event.lead_id)
+        lead.status = LeadStatus.QUALIFYING.value
+        event.processing_status = "QUALIFICATION_IN_PROGRESS"
+        event.processing_started_at = datetime.now(timezone.utc) - timedelta(hours=1)
+        lead_id = UUID(lead.id)
+    service, client = make_service(database, [complete()])
+    recovered = service.recover_stale_event(event_id, stale_after_seconds=60)
+    assert recovered.outcome == "QUALIFICATION_COMPLETE"
+    assert recovered.lead_id == lead_id and client.calls == 1
+    with database() as session:
+        assert session.query(LeadRecord).count() == 1
+        assert (
+            session.query(ActivityRecord)
+            .filter_by(lead_id=str(lead_id), activity_type="QUALIFICATION_PERSISTED")
+            .count()
+            == 1
+        )
+
+
+def test_stale_qualification_recovery_blocks_opted_out_lead(database):
+    event_id = add_event(database, "Need a website redesign.")
+    with session_scope(database) as session:
+        IdentityResolutionService(session).resolve_event(event_id)
+        event = session.get(WebhookEvent, str(event_id))
+        row = session.get(LeadRecord, event.lead_id)
+        row.status = LeadStatus.OPTED_OUT.value
+        row.opted_out = True
+        event.processing_status = "QUALIFICATION_IN_PROGRESS"
+        event.processing_started_at = datetime.now(timezone.utc) - timedelta(hours=1)
+    service, client = make_service(database, [complete()])
+    result = service.recover_stale_event(event_id, stale_after_seconds=60)
+    assert result.outcome == "RECOVERY_BLOCKED_BY_CURRENT_STATE"
+    assert result.human_review_required and client.calls == 0
 
 
 def test_complete_qualification_needs_no_clarification(database):

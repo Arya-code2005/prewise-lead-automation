@@ -37,16 +37,27 @@ def create_session_factory(engine: Engine) -> sessionmaker[Session]:
 
 def initialize_database(engine: Engine) -> None:
     Base.metadata.create_all(engine)
-    if "webhook_events" in inspect(engine).get_table_names():
-        columns = {column["name"] for column in inspect(engine).get_columns("webhook_events")}
-        if "payload_json" not in columns:
+    migrations = {
+        "webhook_events": {
+            "payload_json": "JSON NOT NULL DEFAULT '{}'",
+            "processing_started_at": "DATETIME",
+        },
+        "error_queue": {
+            "action_id": "VARCHAR(36)",
+            "recovery_metadata": "JSON",
+        },
+    }
+    inspector = inspect(engine)
+    table_names = set(inspector.get_table_names())
+    for table, definitions in migrations.items():
+        if table not in table_names:
+            continue
+        existing = {column["name"] for column in inspector.get_columns(table)}
+        missing = {name: spec for name, spec in definitions.items() if name not in existing}
+        if missing:
             with engine.begin() as connection:
-                connection.execute(
-                    text(
-                        "ALTER TABLE webhook_events ADD COLUMN payload_json JSON "
-                        "NOT NULL DEFAULT '{}'"
-                    )
-                )
+                for name, spec in missing.items():
+                    connection.execute(text(f"ALTER TABLE {table} ADD COLUMN {name} {spec}"))
 
 
 @contextmanager

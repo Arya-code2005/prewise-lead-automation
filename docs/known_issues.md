@@ -36,4 +36,8 @@ Step 10 limitations: scoring vocabulary and confidence are deterministic heurist
 
 Step 11 limitations: all messaging/calendar effects are simulations; fixed slots are not real availability. The three-message cap is an engineering assumption pending business approval. A crash after adapter execution and before DB acknowledgement can leave an action pending; retry/reconciliation is Step 12. SQLite serializes writers and does not provide production concurrency guarantees. Credential/privacy protection remains limited until Step 13.
 Step 11 verification: 177 passed, 0 failed, 1 existing Starlette/HTTPX TestClient deprecation warning; Ruff passed. The warning originates from Starlette's TestClient importing HTTPX and is unrelated to routing/action behavior.
+
+Step 12 limitations: Recovery is operator-triggered through `scripts/recover.py`; there is no background scheduler. Simulated adapters do not guarantee production idempotency. A crash after simulated side effect but before database acknowledgement can leave an unknown PENDING result, which is escalated rather than blindly replayed. SQLite writer contention constrains concurrent recovery guarantees. A database outage cannot be written to the unavailable error queue. Error/credential redaction remains limited pending Step 13. Retry defaults (three attempts, 1-second initial, 30-second maximum) and the three-message cap are engineering assumptions pending business approval. Existing Starlette/HTTPX TestClient deprecation warning remains.
+
+Step 12 verification: 190 passed, 0 failed, 1 existing warning; Ruff passed. No live Gemini, production messaging, or calendar calls were made.
 Step 10 verification: 139 passed, 0 failed, 1 existing Starlette/HTTPX TestClient deprecation warning; Ruff passed.

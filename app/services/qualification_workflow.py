@@ -1,11 +1,13 @@
 """Transactional orchestration for qualification and clarifications."""
 
+import logging
 import os
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from uuid import UUID
 
 from sqlalchemy import select, update
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.capture.resolution import IdentityResolutionService, ResolutionOutcome
@@ -14,8 +16,12 @@ from app.domain.enums import LeadStatus, SensitiveCategory
 from app.domain.models import NormalizedLead, Qualification
 from app.repositories.database import session_scope
 from app.repositories.lead_repository import SqlAlchemyLeadRepository
-from app.repositories.models import LeadRecord, WebhookEvent
-from app.repositories.supporting import AuditLogRepository, WebhookEventRepository
+from app.repositories.models import ActivityRecord, ErrorQueueRecord, LeadRecord, WebhookEvent
+from app.repositories.supporting import (
+    AuditLogRepository,
+    ErrorQueueRepository,
+    WebhookEventRepository,
+)
 from app.services.lead_transition import LeadTransitionService
 from app.services.qualification_extraction import ExtractionResult, QualificationExtractionService
 from app.services.qualification_policy import (
@@ -24,6 +30,8 @@ from app.services.qualification_policy import (
     detect_safety_issue,
     questions_for_missing_fields,
 )
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -70,6 +78,209 @@ class QualificationWorkflowService:
         )
 
     def process_event(self, event_id: UUID) -> QualificationWorkflowResult:
+        try:
+            return self._process_event(event_id)
+        except OperationalError as exc:
+            # Do not stringify a DB exception: drivers may include connection details.
+            logger.warning(
+                "qualification database operation unavailable event_id=%s error_type=%s",
+                event_id,
+                type(exc).__name__,
+            )
+            return QualificationWorkflowResult(event_id, None, "DATABASE_UNAVAILABLE")
+
+    def recover_stale_event(
+        self, event_id: UUID, stale_after_seconds: int | None = None
+    ) -> QualificationWorkflowResult:
+        """Explicitly reclaim stale in-progress extraction after rechecking CRM state."""
+        threshold = max(
+            1,
+            stale_after_seconds
+            if stale_after_seconds is not None
+            else int(os.getenv("QUALIFICATION_STALE_AFTER_SECONDS", "900")),
+        )
+        now = datetime.now(timezone.utc)
+        with session_scope(self.session_factory) as session:
+            event = session.get(WebhookEvent, str(event_id))
+            if event is None:
+                return QualificationWorkflowResult(event_id, None, "EVENT_NOT_FOUND")
+            if event.processing_status != "QUALIFICATION_IN_PROGRESS":
+                return QualificationWorkflowResult(
+                    event_id,
+                    UUID(event.lead_id) if event.lead_id else None,
+                    "EVENT_NOT_INTERRUPTED",
+                    status=event.processing_status,
+                )
+            started = event.processing_started_at
+            if started is None:
+                return QualificationWorkflowResult(
+                    event_id,
+                    UUID(event.lead_id) if event.lead_id else None,
+                    "RECOVERY_TIME_UNKNOWN",
+                    human_review_required=True,
+                )
+            if started.tzinfo is None or started.utcoffset() is None:
+                started = started.replace(tzinfo=timezone.utc)
+            age = (now - started).total_seconds()
+            if age < threshold:
+                return QualificationWorkflowResult(
+                    event_id,
+                    UUID(event.lead_id) if event.lead_id else None,
+                    "EVENT_NOT_STALE",
+                )
+            lead_id = UUID(event.lead_id) if event.lead_id else None
+            row = session.get(LeadRecord, event.lead_id) if lead_id else None
+            if (
+                row is None
+                or row.opted_out
+                or row.status != LeadStatus.QUALIFYING.value
+                or session.get(WebhookEvent, str(event_id)).processing_status
+                != "QUALIFICATION_IN_PROGRESS"
+            ):
+                event.processing_status = "QUALIFICATION_BLOCKED"
+                event.processing_started_at = None
+                return QualificationWorkflowResult(
+                    event_id,
+                    lead_id,
+                    "RECOVERY_BLOCKED_BY_CURRENT_STATE",
+                    row.status if row else None,
+                    human_review_required=True,
+                )
+            claimed = session.execute(
+                update(WebhookEvent)
+                .where(
+                    WebhookEvent.id == str(event_id),
+                    WebhookEvent.processing_status == "QUALIFICATION_IN_PROGRESS",
+                    WebhookEvent.processing_started_at == event.processing_started_at,
+                )
+                .values(processing_status="RECOVERY_READY", processing_started_at=None)
+            )
+            if claimed.rowcount != 1:
+                return QualificationWorkflowResult(event_id, lead_id, "RECOVERY_CLAIM_LOST")
+            SqlAlchemyLeadRepository(session).record_activity(
+                lead_id,
+                {
+                    "activity_type": "QUALIFICATION_RECOVERY_CLAIMED",
+                    "description": "Stale extraction was explicitly reclaimed for bounded retry",
+                    "actor": "recovery_service",
+                    "metadata": {"event_id": str(event_id), "stale_age_seconds": int(age)},
+                },
+            )
+            ErrorQueueRepository(session).add(
+                "QUALIFICATION_INTERRUPTED",
+                "stale_in_progress",
+                "Stale qualification event explicitly reclaimed for recovery",
+                lead_id=lead_id,
+                event_id=event_id,
+                attempt_count=1,
+                max_attempts=1,
+                recovery_metadata={"stale_age_seconds": int(age)},
+                failure_status="PROCESSING",
+            )
+
+        result = self.process_event(event_id)
+        if result.outcome != "DATABASE_UNAVAILABLE":
+            with session_scope(self.session_factory) as session:
+                ErrorQueueRepository(session).resolve_for_event(
+                    event_id, "QUALIFICATION_INTERRUPTED"
+                )
+        return result
+
+    def retry_deferred_event(self, event_id: UUID) -> QualificationWorkflowResult:
+        """Release a due long Retry-After event to one explicit workflow attempt."""
+        now = datetime.now(timezone.utc)
+        with session_scope(self.session_factory) as session:
+            event = session.get(WebhookEvent, str(event_id))
+            if event is None:
+                return QualificationWorkflowResult(event_id, None, "EVENT_NOT_FOUND")
+            failure = session.scalar(
+                select(ErrorQueueRecord).where(
+                    ErrorQueueRecord.event_id == str(event_id),
+                    ErrorQueueRecord.operation_type == "QUALIFICATION_RETRY",
+                    ErrorQueueRecord.failure_status == "PENDING",
+                )
+            )
+            if failure is None:
+                return QualificationWorkflowResult(
+                    event_id,
+                    UUID(event.lead_id) if event.lead_id else None,
+                    "NO_RETRY_PENDING",
+                    status=event.processing_status,
+                )
+            if failure.attempt_count >= failure.max_attempts:
+                failure.failure_status = "EXHAUSTED"
+                row = session.get(LeadRecord, event.lead_id) if event.lead_id else None
+                if row and LeadStatus(row.status) == LeadStatus.QUALIFYING:
+                    LeadTransitionService(session).transition(
+                        UUID(row.id),
+                        LeadStatus.HANDED_OVER,
+                        "Deferred qualification retry budget exhausted",
+                        "recovery_service",
+                    )
+                event.processing_status = "QUALIFICATION_FAILED"
+                return QualificationWorkflowResult(
+                    event_id,
+                    UUID(event.lead_id) if event.lead_id else None,
+                    "RETRY_EXHAUSTED",
+                    row.status if row else None,
+                    human_review_required=True,
+                )
+            due = failure.retry_eligible_at
+            if due and (due.tzinfo is None or due.utcoffset() is None):
+                due = due.replace(tzinfo=timezone.utc)
+            if due and due > now:
+                return QualificationWorkflowResult(
+                    event_id, UUID(event.lead_id) if event.lead_id else None, "RETRY_NOT_DUE"
+                )
+            row = session.get(LeadRecord, event.lead_id) if event.lead_id else None
+            if (
+                row is None
+                or row.opted_out
+                or row.status != LeadStatus.QUALIFYING.value
+                or event.processing_status != "RETRY_PENDING"
+            ):
+                failure.failure_status = "HUMAN_REVIEW"
+                return QualificationWorkflowResult(
+                    event_id,
+                    UUID(event.lead_id) if event.lead_id else None,
+                    "RETRY_BLOCKED_BY_CURRENT_STATE",
+                    row.status if row else None,
+                    human_review_required=True,
+                )
+            event.processing_status = "RECOVERY_READY"
+            failure.attempt_count += 1
+            failure.failure_status = "PROCESSING"
+            session.add(
+                ActivityRecord(
+                    lead_id=row.id,
+                    activity_type="QUALIFICATION_RETRY_RELEASED",
+                    description="Deferred provider retry released after Retry-After delay",
+                    actor="recovery_service",
+                    metadata_json={"event_id": str(event_id)},
+                )
+            )
+
+        result = self.process_event(event_id)
+        with session_scope(self.session_factory) as session:
+            errors = ErrorQueueRepository(session)
+            if result.outcome in {
+                "QUALIFICATION_COMPLETE",
+                "CLARIFICATION_REQUIRED",
+                "CLARIFICATION_EXHAUSTED",
+            }:
+                errors.resolve_for_event(event_id, "QUALIFICATION_RETRY")
+            elif result.outcome != "DATABASE_UNAVAILABLE":
+                current = session.scalar(
+                    select(ErrorQueueRecord).where(
+                        ErrorQueueRecord.event_id == str(event_id),
+                        ErrorQueueRecord.operation_type == "QUALIFICATION_RETRY",
+                    )
+                )
+                if current:
+                    current.failure_status = "HUMAN_REVIEW"
+        return result
+
+    def _process_event(self, event_id: UUID) -> QualificationWorkflowResult:
         """Resolve and claim an event, run extraction, then recheck and persist."""
         with session_scope(self.session_factory) as session:
             event = session.get(WebhookEvent, str(event_id))
@@ -77,6 +288,7 @@ class QualificationWorkflowService:
                 raise LookupError(f"Captured event not found: {event_id}")
             if event.processing_status in self._terminal_event_states:
                 return self._result_from_event(event, duplicate=True)
+            recovery_claim = event.processing_status == "RECOVERY_READY"
 
             resolution = IdentityResolutionService(session).resolve_event(event_id)
             if resolution.outcome == ResolutionOutcome.IDENTITY_CONFLICT:
@@ -98,7 +310,10 @@ class QualificationWorkflowService:
                     WebhookEvent.id == str(event_id),
                     WebhookEvent.processing_status == claim_source_status,
                 )
-                .values(processing_status="QUALIFICATION_IN_PROGRESS")
+                .values(
+                    processing_status="QUALIFICATION_IN_PROGRESS",
+                    processing_started_at=datetime.now(timezone.utc),
+                )
             )
             if claimed.rowcount != 1:
                 session.refresh(event)
@@ -131,7 +346,10 @@ class QualificationWorkflowService:
                     event_id, lead_id, "PROTECTED_STATUS", status.value, duplicate=True
                 )
 
-            if status not in {LeadStatus.NEW, LeadStatus.AWAITING_CLARIFICATION}:
+            eligible_statuses = {LeadStatus.NEW, LeadStatus.AWAITING_CLARIFICATION}
+            if recovery_claim:
+                eligible_statuses.add(LeadStatus.QUALIFYING)
+            if status not in eligible_statuses:
                 event.processing_status = "QUALIFICATION_SKIPPED_PROTECTED"
                 return QualificationWorkflowResult(
                     event_id, lead_id, "STATUS_NOT_ELIGIBLE", status.value, duplicate=True
@@ -226,6 +444,7 @@ class QualificationWorkflowService:
                 or status != LeadStatus.QUALIFYING
             ):
                 event.processing_status = "QUALIFICATION_BLOCKED"
+                event.processing_started_at = None
                 return QualificationWorkflowResult(
                     event_id,
                     lead_id,
@@ -236,6 +455,49 @@ class QualificationWorkflowService:
 
             repository = SqlAlchemyLeadRepository(session)
             if not result.success or result.qualification is None:
+                if result.retry_after_seconds is not None:
+                    due = datetime.now(timezone.utc) + timedelta(seconds=result.retry_after_seconds)
+                    event.processing_status = "RETRY_PENDING"
+                    event.processing_started_at = None
+                    event.error_details = result.error_code or "rate_limit"
+                    ErrorQueueRepository(session).add(
+                        "QUALIFICATION_RETRY",
+                        result.failure_category or "rate_limit",
+                        "Provider retry deferred until its Retry-After time; no output fabricated",
+                        lead_id=lead_id,
+                        event_id=event_id,
+                        attempt_count=result.attempts,
+                        max_attempts=self.extraction.max_attempts,
+                        retry_eligible_at=due,
+                        recovery_metadata={
+                            "provider": getattr(self.extraction.client, "provider", "unknown"),
+                            "model": result.model_id,
+                            "prompt_version": result.prompt_version,
+                            "failure_category": result.failure_category,
+                            "http_status": result.http_status,
+                            "latency_ms": result.latency_ms,
+                            "token_usage": result.token_usage,
+                        },
+                        failure_status="PENDING",
+                    )
+                    repository.record_activity(
+                        lead_id,
+                        {
+                            "activity_type": "QUALIFICATION_RETRY_DEFERRED",
+                            "description": (
+                                "Provider Retry-After exceeds inline backoff; recovery deferred"
+                            ),
+                            "actor": "qualification_service",
+                            "metadata": {
+                                "event_id": str(event_id),
+                                "retry_eligible_at": due.isoformat(),
+                                "failure_category": result.failure_category,
+                            },
+                        },
+                    )
+                    return QualificationWorkflowResult(
+                        event_id, lead_id, "RETRY_DEFERRED", status.value
+                    )
                 LeadTransitionService(session).transition(
                     lead_id,
                     LeadStatus.HANDED_OVER,
@@ -243,6 +505,7 @@ class QualificationWorkflowService:
                     "qualification_service",
                 )
                 event.processing_status = "QUALIFICATION_FAILED"
+                event.processing_started_at = None
                 event.error_details = result.error_code or "extraction_failed"
                 repository.record_activity(
                     lead_id,
@@ -250,8 +513,37 @@ class QualificationWorkflowService:
                         "activity_type": "QUALIFICATION_FAILED",
                         "description": "Extraction failed; no qualification values were fabricated",
                         "actor": "qualification_service",
-                        "metadata": {"error_code": result.error_code or "extraction_failed"},
+                        "metadata": {
+                            "error_code": result.error_code or "extraction_failed",
+                            "provider": getattr(self.extraction.client, "provider", "unknown"),
+                            "model": result.model_id,
+                            "prompt_version": result.prompt_version,
+                            "attempts": result.attempts,
+                            "failure_category": result.failure_category,
+                            "http_status": result.http_status,
+                            "latency_ms": result.latency_ms,
+                            "token_usage": result.token_usage,
+                        },
                     },
+                )
+                ErrorQueueRepository(session).add(
+                    "QUALIFICATION_EXTRACTION",
+                    result.failure_category or result.error_code or "extraction_failed",
+                    "Qualification extraction failed after bounded attempts; human review required",
+                    lead_id=lead_id,
+                    event_id=event_id,
+                    attempt_count=result.attempts,
+                    max_attempts=self.extraction.max_attempts,
+                    recovery_metadata={
+                        "provider": getattr(self.extraction.client, "provider", "unknown"),
+                        "model": result.model_id,
+                        "prompt_version": result.prompt_version,
+                        "failure_category": result.failure_category,
+                        "http_status": result.http_status,
+                        "latency_ms": result.latency_ms,
+                        "token_usage": result.token_usage,
+                    },
+                    failure_status="HUMAN_REVIEW",
                 )
                 AuditLogRepository(session).add(
                     "qualification",
@@ -317,6 +609,7 @@ class QualificationWorkflowService:
 
             if not completeness.missing_fields:
                 event.processing_status = "QUALIFICATION_COMPLETE"
+                event.processing_started_at = None
                 event.processed_at = datetime.now(timezone.utc)
                 return QualificationWorkflowResult(
                     event_id, lead_id, "QUALIFICATION_COMPLETE", status.value, qualification
@@ -339,6 +632,7 @@ class QualificationWorkflowService:
                 )
                 question_texts = tuple(question.text for question in questions[:2])
                 event.processing_status = "AWAITING_CLARIFICATION"
+                event.processing_started_at = None
                 event.processed_at = datetime.now(timezone.utc)
                 repository.record_activity(
                     lead_id,
@@ -366,6 +660,7 @@ class QualificationWorkflowService:
                 )
 
             event.processing_status = "QUALIFICATION_EXHAUSTED"
+            event.processing_started_at = None
             event.processed_at = datetime.now(timezone.utc)
             repository.record_activity(
                 lead_id,
@@ -443,6 +738,7 @@ class QualificationWorkflowService:
             },
         )
         event.processed_at = datetime.now(timezone.utc)
+        event.processing_started_at = None
         return QualificationWorkflowResult(
             event_id,
             lead_id,

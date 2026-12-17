@@ -52,3 +52,9 @@
 | Simulated messaging/calendar, explicit slot choice, booking/action idempotency and persistence | 11 | simulated adapters, action ledger | integration and adapter tests | Implemented; no real messages or meetings |
 | Capture-to-action workflow entry point | 11 | workflow service and scripts/run_workflow.py | offline FakeLLMClient CLI demonstration | Implemented; Gemini path uses configured provider without fake fallback |
 | Step 11 full regression and Ruff | 11 | tests/ | full pytest and Ruff | 177 passed, 0 failed, 1 existing Starlette/HTTPX warning; Ruff passed |
+
+| Step 12 failure classification and bounded retry/backoff | 12 | pp/services/retry_policy.py, Gemini/extraction services | deterministic policy and mocked provider tests | Verified: 190 passed; Ruff passed |
+| Step 12 CRM rollback, deferred retry and stale qualification recovery | 12 | qualification workflow, database migration, error queue | isolated SQLite rollback/recovery cases | Verified; no false queue persistence claim during DB outage |
+| Step 12 error queue, deduplication and bounded manual recovery CLI | 12 | error queue repository, scripts/recover.py | persistence and synthetic CLI tests | Verified; operator-triggered only |
+| Step 12 safe action retry, idempotency, booking and opt-out protections | 12 | action orchestration and action ledger | recovery and workflow integration tests | Verified with simulated adapters; external exactly-once delivery not claimed |
+| Step 12 regression and lint | 12 | tests | pytest and Ruff | 190 passed, 0 failed, 1 existing warning; Ruff passed |

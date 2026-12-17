@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from sqlalchemy import inspect, text
@@ -107,6 +107,36 @@ def test_init_preserves_data_foreign_keys_and_duplicate_identity(database):
             IdentityRepository(session).add(lead.lead_id, "email", "lead@example.test", "WEBSITE")
             session.flush()
             session.rollback()
+
+
+def test_recovery_schema_additive_migration_preserves_existing_rows(database):
+    engine, factory = database
+    with session_scope(factory) as session:
+        event = WebhookEventRepository(session).add(
+            "WEBSITE", None, payload={"message": "synthetic preserved event"}
+        )
+        error = ErrorQueueRepository(session).add(
+            "legacy_operation",
+            "legacy_failure",
+            "synthetic prior error",
+            event_id=UUID(event.id),
+        )
+        event_id, error_id = event.id, error.id
+    with engine.begin() as connection:
+        connection.execute(text("ALTER TABLE webhook_events DROP COLUMN processing_started_at"))
+        connection.execute(text("ALTER TABLE error_queue DROP COLUMN action_id"))
+        connection.execute(text("ALTER TABLE error_queue DROP COLUMN recovery_metadata"))
+    initialize_database(engine)
+    initialize_database(engine)
+    webhook_columns = {column["name"] for column in inspect(engine).get_columns("webhook_events")}
+    error_columns = {column["name"] for column in inspect(engine).get_columns("error_queue")}
+    assert "processing_started_at" in webhook_columns
+    assert {"action_id", "recovery_metadata"} <= error_columns
+    with factory() as session:
+        event = WebhookEventRepository(session).get(UUID(event_id))
+        error = ErrorQueueRepository(session).get(UUID(error_id))
+        assert event.payload_json == {"message": "synthetic preserved event"}
+        assert error.description == "synthetic prior error"
 
 
 def test_webhook_constraints_and_missing_ids(database):
