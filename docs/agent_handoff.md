@@ -112,3 +112,17 @@ The [deliverables checklist](../reports/ASSIGNMENT_DELIVERABLES_CHECKLIST.md) re
 The full suite passed 288 tests with one existing warning, Ruff passed, and the dataset validator passed. A temporary fake run completed 80/80; live evidence remains 27/80 with 13 paired cases and 52/150 ledger usage. Local API startup and demo routes returned 200, and all six CLI scenarios exited successfully. Fresh browser control was unavailable, so earlier visual QA remains the visual evidence. No Gemini requests were made.
 
 The rubric and PRD PDFs were regenerated from Markdown and inspected at one and two pages respectively. The unchanged reflection PDF is one page and its 245-word draft requires candidate confirmation. The [submission checklist](final_submission_checklist.md) has the explicit candidate commit command. Video, personal confirmation, publication of local changes and official submission remain manual. No fresh security assessment was performed in this review.
+
+## Inquiry capture update
+
+The browser capture form now processes the entered inquiry without a scenario label. Samples only fill the form. Offline mode extracts explicit facts locally, while live mode requires Gemini configuration and per-request confirmation. Both use the existing scoring and routing workflow with simulated actions. See [browser demo](browser_demo.md) for startup and budget limitations.
+
+Local verification ran `.\.venv\Scripts\python.exe -m pytest -q` with 296 passed and one existing Starlette/HTTPX deprecation warning. Ruff passed. The updated server is running on `127.0.0.1:8002`; `/demo`, the inquiry script and provider status returned HTTP 200. Browser control was unavailable, so visual verification remains manual. No live Gemini call or commit was made.
+
+## Live option configuration correction
+
+The dashboard now renders live availability on the initial page load and reports the specific unavailable condition. The project .env loaded Gemini provider and model configuration with a present key. Start.ps1 in API mode does not override the provider. The restarted server on port 8002 returned HTTP 200 with the live option enabled and 98 requests remaining. No Gemini request was made and the ledger was unchanged. Focused tests passed 10 with one existing warning; Ruff passed.
+
+## Qualification dropdown correction
+
+The old port 8001 process served the new template without expanding the live-option placeholder. The template now always includes both options, and the application enables Gemini when configured and budget remains. Hidden checkbox styling was corrected. Port 8001 was restarted and returned both enabled options in HTTP HTML. Focused tests passed 11; Ruff passed. Browser control was unavailable for visual verification. No Gemini requests were made.

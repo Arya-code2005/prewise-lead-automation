@@ -58,3 +58,13 @@ Local documentation and the [deliverables checklist](../reports/ASSIGNMENT_DELIV
 Fresh verification returned 288 passing tests, zero failures and one existing warning. Ruff and dataset validation passed. The offline fake run completed 80/80; corrected live evidence remains 27/80 with 13 paired cases and 52/150 requests used. Local API startup and demo routes returned 200 and all six CLI scenarios completed. Browser visual evidence comes from the prior QA walkthrough.
 
 The rubric, PRD and reflection PDFs contain one, two and one pages respectively. The reflection and disclosure require candidate confirmation. Video recording, publication of the local edits and official submission remain manual.
+
+## Inquiry capture update
+
+The local dashboard now extracts from the entered inquiry, scores and routes automatically. Optional samples fill the form only. Offline extraction uses local rules. Live Gemini requires configuration, confirmation and budget availability. Messaging and calendar actions remain simulated.
+
+The full local pytest run passed 296 tests with one existing Starlette/HTTPX deprecation warning. Ruff passed. The updated dashboard is running on port 8002 and its HTTP endpoints returned 200. Browser control was unavailable for visual verification. No live calls or commits were made.
+
+## Live option configuration correction
+
+The restarted dashboard on port 8002 renders Live AI Qualification as available with the existing Gemini configuration. Offline Demo remains the default. Focused tests passed 10 with one existing warning and Ruff passed. No live request was made; the ledger remains at 52/150.

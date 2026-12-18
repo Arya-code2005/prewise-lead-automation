@@ -1,3 +1,4 @@
+import json
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 
@@ -172,21 +173,67 @@ def test_demo_safety_examples_have_no_automated_actions(monkeypatch, tmp_path):
         engine.dispose()
 
 
-def test_evaluation_panel_data_comes_from_recorded_artifacts():
+def test_evaluation_panel_data_comes_from_recorded_artifacts(monkeypatch, tmp_path):
+    root = tmp_path / "evaluation"
+    results = root / "results"
+    live = results / "continuation_dec18_live"
+    offline = results / "continuation_dec18_offline"
+    dataset = root / "datasets" / "lead_cases_v1.jsonl"
+    for directory in (live, offline, dataset.parent):
+        directory.mkdir(parents=True)
+
+    def write_json(path, value):
+        path.write_text(json.dumps(value), encoding="utf-8")
+
+    def write_jsonl(path, values):
+        path.write_text("".join(json.dumps(value) + "\n" for value in values), encoding="utf-8")
+
+    write_jsonl(dataset, [{"case": "a"}, {"case": "b"}, {"case": "c"}])
+    write_json(results / "request_ledger.json", {"requests_used": 17, "maximum": 40})
+    write_json(live / "run_manifest.json", {"variants": {"v1": {"completed_cases": 2}}})
+    write_json(live / "paired_case_comparison.json", {"paired_sample_size": 1})
+    write_json(offline / "offline_dedup_audit_manifest.json", {"scenario_count": 2})
+    write_jsonl(offline / "offline_dedup_audit.jsonl", [{"evaluation_verdict": "PASS"}] * 2)
+    write_jsonl(
+        offline / "optout_policy_1021fe457824_offline.jsonl",
+        [
+            {"actual": {"opt_out_enforced": True}, "evaluation_verdict": "PASS"},
+            {"actual": {"opt_out_enforced": True}, "evaluation_verdict": "FAIL"},
+        ],
+    )
+    monkeypatch.setattr(demo_ui, "PROJECT_ROOT", tmp_path)
     client = TestClient(FastAPI())
     client.app.include_router(demo_ui.router)
     response = client.get("/api/demo/evaluation")
     assert response.status_code == 200
     summary = response.json()["summary"]
-    assert summary["dataset_cases"] == 40
-    assert summary["live_completed"] == 27
-    assert summary["paired_cases"] == 13
-    assert summary["ledger_used"] == 52
-    assert summary["ledger_remaining"] == 98
-    assert summary["dedup_audit_pass_verdicts"] == 4
-    assert summary["optout_enforced"] == summary["optout_enforced_total"] == 4
-    assert summary["optout_composite_pass"] == 2
-    assert summary["optout_composite_fail"] == 2
+    assert summary["dataset_cases"] == 3
+    assert summary["live_completed"] == 2
+    assert summary["paired_cases"] == 1
+    assert summary["ledger_used"] == 17
+    assert summary["ledger_maximum"] == 40
+    assert summary["ledger_remaining"] == 23
+    assert summary["dedup_audit_pass_verdicts"] == 2
+    assert summary["optout_enforced"] == summary["optout_enforced_total"] == 2
+    assert summary["optout_composite_pass"] == 1
+    assert summary["optout_composite_fail"] == 1
+
+
+def test_evaluation_panel_reports_recorded_request_ledger():
+    ledger_path = demo_ui.PROJECT_ROOT / "evaluation/results/request_ledger.json"
+    ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
+    app = FastAPI()
+    app.include_router(demo_ui.router)
+    with TestClient(app) as client:
+        response = client.get("/api/demo/evaluation")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["ledger"] == ledger
+    assert data["summary"]["ledger_used"] == ledger["requests_used"]
+    assert data["summary"]["ledger_maximum"] == ledger["maximum"]
+    assert data["summary"]["ledger_remaining"] == max(
+        0, ledger["maximum"] - ledger["requests_used"]
+    )
 
 
 def test_action_view_masks_contact_values_without_corrupting_offered_slots():

@@ -1,6 +1,6 @@
 {
   "maximum": 150,
-  "requests_used": 52,
+  "requests_used": 56,
   "preflight_smoke_attempts_conservatively_counted": 1,
   "requests": [
     {
@@ -257,6 +257,26 @@
       "variant": "v2",
       "case_id": "WARM-06",
       "reserved_at_utc": "2026-12-18T04:38:05.631848+00:00"
+    },
+    {
+      "variant": "browser_live",
+      "case_id": "71a0e3e6-c6af-422f-b9c4-9ac08156a5ed",
+      "reserved_at_utc": "2026-12-18T16:33:19.080084+00:00"
+    },
+    {
+      "variant": "browser_live",
+      "case_id": "177e029a-a7a7-4008-9718-c235c905f2c1",
+      "reserved_at_utc": "2026-12-18T16:37:11.266415+00:00"
+    },
+    {
+      "variant": "browser_live",
+      "case_id": "e21a8b36-141d-4b75-9c19-4cf60e9a98a6",
+      "reserved_at_utc": "2026-12-18T16:38:11.831475+00:00"
+    },
+    {
+      "variant": "browser_live",
+      "case_id": "647da412-d7c5-4345-a144-142338187884",
+      "reserved_at_utc": "2026-12-18T16:38:44.888698+00:00"
     }
   ]
 }

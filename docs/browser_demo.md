@@ -1,5 +1,19 @@
 # Interactive browser demo
 
+## Current inquiry workflow
+
+Start the local application with `.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8002` from the project directory and open [the dashboard](http://127.0.0.1:8002/demo). Stop the foreground server with Ctrl+C.
+
+Open Lead Capture, enter the customer's inquiry and available contact details, and select **Process Lead**. The optional **Load Sample Inquiry** section fills the form with synthetic text. It does not supply a classification or expected answer. Qualification, scoring and routing appear after processing. An ambiguous inquiry can request clarification.
+
+**Offline Demo** uses local rules to extract explicit English facts from the actual text. Unknown fields remain unknown. These rules are a limited demonstration and do not replace a live model. **Live AI Qualification** requires the existing Gemini configuration (`LLM_PROVIDER=gemini`, `LLM_MODEL` and `LLM_API_KEY`) and an available request budget. Configure credentials privately in the environment or project `.env`. Each confirmed live processing attempt reserves one request from the existing ledger. HTTP 429 stops processing without a fabricated score. Review the error queue before trying again when quota is available. Avoid running the evaluation runner concurrently with the browser live mode because the ledger lock is process-local.
+
+Both modes use the existing deterministic scoring and routing workflow with simulated messaging and calendar actions. The isolated demo database persists locally. Use synthetic data only. No live request is made by opening the page or by using offline mode.
+
+## Historical walkthrough
+
+The following sections describe earlier demo versions and verification checkpoints. Their capture instructions predate the current inquiry workflow.
+
 ## Start and stop
 
 From `E:\Lead_Automation`, start the API in the foreground:

@@ -15,6 +15,7 @@ from sqlalchemy.exc import DBAPIError, OperationalError
 
 
 class FailureCategory(StrEnum):
+    BUDGET_EXHAUSTED = "budget_exhausted"
     TIMEOUT = "timeout"
     NETWORK = "network"
     RATE_LIMIT = "rate_limit"

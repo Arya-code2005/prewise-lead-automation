@@ -21,6 +21,10 @@ class InstagramPayload(CapturePayload):
     sender_id: str = Field(min_length=1, max_length=255)
     instagram_username: str | None = Field(default=None, max_length=255)
     sender_name: str | None = Field(default=None, max_length=255)
+    email: str | None = Field(default=None, max_length=320)
+    phone: str | None = Field(default=None, max_length=64)
+    company: str | None = Field(default=None, max_length=255)
+    location: str | None = Field(default=None, max_length=255)
 
 
 class WebsitePayload(CapturePayload):

@@ -45,10 +45,17 @@ def normalize_instagram(payload: InstagramPayload, event_id: str, received_at) -
         received_at=received_at,
         contact=Contact(
             name=clean_text(payload.sender_name),
+            email=clean_email(payload.email),
+            phone=clean_phone(payload.phone),
             instagram_handle=clean_handle(payload.instagram_username),
         ),
         message=payload.message.strip(),
-        metadata={"captured_event_id": event_id, "sender_id": payload.sender_id},
+        metadata={
+            "captured_event_id": event_id,
+            "sender_id": payload.sender_id,
+            "company": clean_text(payload.company),
+            "location": clean_text(payload.location),
+        },
     )
 
 

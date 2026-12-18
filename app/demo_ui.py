@@ -6,12 +6,12 @@ import json
 import re
 from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from fastapi.responses import FileResponse
-from pydantic import BaseModel, Field, ValidationError
+from fastapi.responses import FileResponse, HTMLResponse
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from sqlalchemy import desc, select
 from sqlalchemy.exc import IntegrityError, OperationalError, SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -34,6 +34,7 @@ from app.repositories.supporting import WebhookEventRepository
 from app.security.redaction import redact
 from app.services.action_orchestration import ActionOrchestrationService
 from app.services.automation_workflow import LeadAutomationWorkflowService
+from app.services.browser_qualification import inquiry_extraction, live_availability
 from app.services.qualification_extraction import QualificationExtractionService
 from app.services.qualification_workflow import QualificationWorkflowService
 from app.services.retry_policy import RetryPolicy, RetrySettings
@@ -45,6 +46,7 @@ DEMO_ENGINE = build_engine(f"sqlite:///{DEMO_DB_PATH.as_posix()}")
 DemoSessionFactory = create_session_factory(DEMO_ENGINE)
 FIXTURES_PATH = PROJECT_ROOT / "tests" / "fixtures" / "demo_leads.json"
 UI_PATH = PROJECT_ROOT / "app" / "static" / "demo.html"
+INQUIRY_JS_PATH = PROJECT_ROOT / "app" / "static" / "inquiry.js"
 
 
 class DemoProcessRequest(BaseModel):
@@ -72,6 +74,34 @@ class BookingRequest(BaseModel):
 class ReplyRequest(BaseModel):
     lead_id: UUID
     message: str = Field(min_length=1, max_length=10000)
+
+
+class InquiryRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    source: Literal["WEBSITE", "INSTAGRAM"]
+    message: str = Field(min_length=1, max_length=10000)
+    name: str | None = Field(default=None, max_length=255)
+    email: str | None = Field(default=None, max_length=320)
+    phone: str | None = Field(default=None, max_length=64)
+    company: str | None = Field(default=None, max_length=255)
+    location: str | None = Field(default=None, max_length=255)
+    username: str | None = Field(default=None, max_length=255)
+    sender_id: str | None = Field(default=None, max_length=255)
+    external_event_id: str | None = Field(default=None, max_length=255)
+
+
+class InquiryProcessingRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    event_id: UUID
+    mode: Literal["offline", "live"] = "offline"
+    confirm_live: bool = False
+
+
+class InquiryReplyRequest(ReplyRequest):
+    mode: Literal["offline", "live"] = "offline"
+    confirm_live: bool = False
 
 
 def initialize_demo_database() -> None:
@@ -362,7 +392,20 @@ def _lead_data(session: Session, row: LeadRecord) -> dict[str, Any]:
 
 @router.get("/demo", include_in_schema=False)
 def demo_page():
-    return FileResponse(UI_PATH, media_type="text/html")
+    availability = live_availability()
+    live_option = '<option value="live" disabled>Live AI Qualification (Gemini)</option>'
+    if availability["enabled"]:
+        live_option = '<option value="live">Live AI Qualification (Gemini)</option>'
+    template = UI_PATH.read_text(encoding="utf-8")
+    page = template.replace(
+        '<option value="live" disabled>Live AI Qualification (Gemini)</option>', live_option
+    )
+    return HTMLResponse(page, headers={"Cache-Control": "no-store"})
+
+
+@router.get("/demo/inquiry.js", include_in_schema=False)
+def inquiry_script():
+    return FileResponse(INQUIRY_JS_PATH, media_type="text/javascript")
 
 
 @router.get("/api/demo/summary")
@@ -439,6 +482,159 @@ def demo_lead(lead_id: UUID, session: Session = Depends(get_demo_session)):
     if row is None:
         raise HTTPException(404, "Demo lead not found")
     return _lead_data(session, row)
+
+
+@router.get("/api/demo/providers")
+def inquiry_providers():
+    return {"offline": "Deterministic local extraction", "live": live_availability()}
+
+
+@router.post("/api/demo/inquiries", status_code=202)
+def capture_inquiry(request: InquiryRequest, session: Session = Depends(get_demo_session)):
+    external_id = request.external_event_id or f"browser-{uuid4().hex}"
+    try:
+        if request.source == "WEBSITE":
+            payload = WebsitePayload(
+                message=request.message,
+                name=request.name,
+                email=request.email,
+                phone=request.phone,
+                company=request.company,
+                location=request.location,
+                external_submission_id=external_id,
+            )
+        else:
+            payload = InstagramPayload(
+                message=request.message,
+                sender_id=request.sender_id or f"browser-{uuid4().hex}",
+                instagram_username=request.username,
+                sender_name=request.name,
+                email=request.email,
+                phone=request.phone,
+                company=request.company,
+                location=request.location,
+                external_event_id=external_id,
+            )
+    except ValidationError as exc:
+        raise HTTPException(422, "Enter a nonempty inquiry using the supported fields") from exc
+    try:
+        capture = CaptureService(WebhookEventRepository(session))
+        receipt = (
+            capture.capture_website(payload)
+            if request.source == "WEBSITE"
+            else capture.capture_instagram(payload)
+        )
+        session.commit()
+        resolution = IdentityResolutionService(session).resolve_event(UUID(receipt.event_id))
+        session.commit()
+    except IntegrityError as exc:
+        session.rollback()
+        raise HTTPException(409, "This source event ID was already captured") from exc
+    except SQLAlchemyError as exc:
+        session.rollback()
+        raise HTTPException(503, "The inquiry could not be saved") from exc
+    return {
+        "event_id": receipt.event_id,
+        "lead_id": str(resolution.lead_id) if resolution.lead_id else None,
+        "source": receipt.source,
+        "resolution": resolution.outcome.value,
+    }
+
+
+def _check_inquiry_mode(mode: str, confirm_live: bool) -> None:
+    if mode == "live":
+        if not confirm_live:
+            raise HTTPException(400, "Confirm the live request before processing")
+        if not live_availability()["enabled"]:
+            raise HTTPException(503, "Live Gemini qualification is not configured or has no budget")
+
+
+@router.post("/api/demo/qualify", status_code=201)
+def qualify_inquiry(
+    request: InquiryProcessingRequest, session: Session = Depends(get_demo_session)
+):
+    from sqlalchemy.orm import sessionmaker
+
+    _check_inquiry_mode(request.mode, request.confirm_live)
+    event = session.get(WebhookEvent, str(request.event_id))
+    if event is None or event.lead_id is None:
+        raise HTTPException(404, "Captured inquiry or resolved lead not found")
+    factory = sessionmaker(bind=session.get_bind(), expire_on_commit=False)
+    extraction = inquiry_extraction(request.mode, str(event.id), event.payload_json or {})
+    actions = ActionOrchestrationService(factory)
+    service = LeadAutomationWorkflowService(
+        factory, QualificationWorkflowService(factory, extraction), action_service=actions
+    )
+    result = service.process_event(request.event_id)
+    session.expire_all()
+    row = session.get(LeadRecord, str(result.lead_id)) if result.lead_id else None
+    failure = session.scalar(
+        select(ErrorQueueRecord)
+        .where(
+            ErrorQueueRecord.event_id == str(request.event_id),
+            ErrorQueueRecord.operation_type.in_(
+                ["QUALIFICATION_EXTRACTION", "QUALIFICATION_RETRY"]
+            ),
+        )
+        .order_by(desc(ErrorQueueRecord.created_at))
+        .limit(1)
+    )
+    metadata = (failure.recovery_metadata or {}) if failure else {}
+    return {
+        "event_id": str(request.event_id),
+        "lead_id": str(result.lead_id) if result.lead_id else None,
+        "provider": "Gemini" if request.mode == "live" else "Offline deterministic extraction",
+        "qualification_outcome": result.qualification_outcome,
+        "route": result.routing_decision.route.value if result.routing_decision else None,
+        "requires_human_review": result.requires_human_review,
+        "failure": (
+            {
+                "category": metadata.get("failure_category") or failure.error_code,
+                "http_status": metadata.get("http_status"),
+                "retry_eligible_at": (
+                    failure.retry_eligible_at.isoformat() if failure.retry_eligible_at else None
+                ),
+            }
+            if failure
+            else None
+        ),
+        "lead": _lead_data(session, row) if row else None,
+    }
+
+
+@router.post("/api/demo/clarify", status_code=201)
+def clarify_inquiry(request: InquiryReplyRequest, session: Session = Depends(get_demo_session)):
+    _check_inquiry_mode(request.mode, request.confirm_live)
+    original = session.scalar(
+        select(WebhookEvent)
+        .where(WebhookEvent.lead_id == str(request.lead_id))
+        .order_by(desc(WebhookEvent.received_at))
+        .limit(1)
+    )
+    if original is None:
+        raise HTTPException(404, "Original inquiry not found")
+    data = dict(original.payload_json or {})
+    data.update(message=request.message, timestamp=None)
+    try:
+        capture = CaptureService(WebhookEventRepository(session))
+        if original.source == "WEBSITE":
+            data["external_submission_id"] = f"browser-{uuid4().hex}"
+            receipt = capture.capture_website(WebsitePayload.model_validate(data))
+        else:
+            data["external_event_id"] = f"browser-{uuid4().hex}"
+            receipt = capture.capture_instagram(InstagramPayload.model_validate(data))
+        event = session.get(WebhookEvent, receipt.event_id)
+        event.lead_id = str(request.lead_id)
+        session.commit()
+    except (ValidationError, SQLAlchemyError) as exc:
+        session.rollback()
+        raise HTTPException(503, "The clarification could not be saved") from exc
+    return qualify_inquiry(
+        InquiryProcessingRequest(
+            event_id=UUID(receipt.event_id), mode=request.mode, confirm_live=request.confirm_live
+        ),
+        session,
+    )
 
 
 @router.post("/api/demo/process", status_code=201)
