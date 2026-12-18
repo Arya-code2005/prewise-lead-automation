@@ -1,0 +1,830 @@
+{
+  "method": "Chrome headless CDP",
+  "url": "http://127.0.0.1:8001/demo",
+  "ledger_before": {
+    "used": 57,
+    "maximum": 150,
+    "sha256": "4ef61234e4e2317ca16f34c9e32e44c0ced4c696226dfbab08ebb13e6710e526"
+  },
+  "ledger_after": {
+    "used": 67,
+    "maximum": 150,
+    "sha256": "dbe52c9e30cb1fd062e978a563049f8ce16eeecda363fe3c4b99138f9c0faf5e"
+  },
+  "cases": [
+    {
+      "id": "H03",
+      "message": "Hello, I am the owner of ABC Retail, based in Jabalpur.\nWe need a complete e-commerce website redesign with\npayment gateway integration and mobile optimization.\n\nOur approved budget is $25,000, and we want to start\nwithin the next 7 days. I am the final decision-maker\nfor this project.\n\nI would like to schedule a consultation with your sales\nteam today so that we can proceed immediately.",
+      "initial": {
+        "event_id": "1c47e18f-30b1-4389-89cd-f4e44cff4bfe",
+        "lead_id": "adaebab0-4341-583c-8a36-53337e6d7796",
+        "provider": "Gemini",
+        "outcome": "QUALIFICATION_COMPLETE",
+        "route": "BOOK_CONSULTATION",
+        "status": "SCORED",
+        "score": 10,
+        "classification": "HOT",
+        "confidence": 0.95,
+        "reason": "Need: 3/3 - specific actionable requirement\nTimeline: 2/2 - immediate urgency\nBudget: 2/2 - explicit positive budget amount\nAuthority: 1/1 - decision-making authority confirmed\nBusiness context: 1/1 - meaningful company or business context supplied\nConsultation intent: 1/1 - consultation explicitly requested\nTotal: 10/10\nClassification: HOT",
+        "qualification": {
+          "need": "complete e-commerce website redesign with payment gateway integration and mobile optimization",
+          "service_category": "Web Development",
+          "budget_amount": "25000",
+          "budget_text": "$25,000",
+          "currency": "USD",
+          "timeline": "within the next 7 days",
+          "urgency": "IMMEDIATE",
+          "decision_maker": true,
+          "company": "ABC Retail",
+          "company_size": null,
+          "location": "Jabalpur",
+          "language": "en",
+          "consultation_requested": true,
+          "missing_critical_fields": [],
+          "uncertainty_flags": [],
+          "evidence": [
+            {
+              "field_name": "need",
+              "source_text": "We need a complete e-commerce website redesign with payment gateway integration and mobile optimization."
+            },
+            {
+              "field_name": "budget_amount",
+              "source_text": "Our approved budget is $25,000"
+            },
+            {
+              "field_name": "timeline",
+              "source_text": "we want to start within the next 7 days."
+            },
+            {
+              "field_name": "decision_maker",
+              "source_text": "I am the final decision-maker for this project."
+            },
+            {
+              "field_name": "company",
+              "source_text": "ABC Retail"
+            },
+            {
+              "field_name": "location",
+              "source_text": "Jabalpur"
+            }
+          ]
+        },
+        "actions": [
+          {
+            "type": "MESSAGE_HOT_INVITATION",
+            "status": "SUCCESS"
+          }
+        ],
+        "clarification_questions": [],
+        "audit_models": [
+          "gemini-3.5-flash-lite"
+        ]
+      },
+      "clarification_reply": null,
+      "clarification_result": null,
+      "booking": {
+        "event_id": "1c47e18f-30b1-4389-89cd-f4e44cff4bfe",
+        "lead_id": "adaebab0-4341-583c-8a36-53337e6d7796",
+        "provider": "Gemini",
+        "outcome": "QUALIFICATION_COMPLETE",
+        "route": "BOOK_CONSULTATION",
+        "status": "BOOKED",
+        "score": 10,
+        "classification": "HOT",
+        "confidence": 0.95,
+        "reason": "Need: 3/3 - specific actionable requirement\nTimeline: 2/2 - immediate urgency\nBudget: 2/2 - explicit positive budget amount\nAuthority: 1/1 - decision-making authority confirmed\nBusiness context: 1/1 - meaningful company or business context supplied\nConsultation intent: 1/1 - consultation explicitly requested\nTotal: 10/10\nClassification: HOT",
+        "qualification": {
+          "need": "complete e-commerce website redesign with payment gateway integration and mobile optimization",
+          "service_category": "Web Development",
+          "budget_amount": "25000",
+          "budget_text": "$25,000",
+          "currency": "USD",
+          "timeline": "within the next 7 days",
+          "urgency": "IMMEDIATE",
+          "decision_maker": true,
+          "company": "ABC Retail",
+          "company_size": null,
+          "location": "Jabalpur",
+          "language": "en",
+          "consultation_requested": true,
+          "missing_critical_fields": [],
+          "uncertainty_flags": [],
+          "evidence": [
+            {
+              "field_name": "need",
+              "source_text": "We need a complete e-commerce website redesign with payment gateway integration and mobile optimization."
+            },
+            {
+              "field_name": "budget_amount",
+              "source_text": "Our approved budget is $25,000"
+            },
+            {
+              "field_name": "timeline",
+              "source_text": "we want to start within the next 7 days."
+            },
+            {
+              "field_name": "decision_maker",
+              "source_text": "I am the final decision-maker for this project."
+            },
+            {
+              "field_name": "company",
+              "source_text": "ABC Retail"
+            },
+            {
+              "field_name": "location",
+              "source_text": "Jabalpur"
+            }
+          ]
+        },
+        "actions": [
+          {
+            "type": "MESSAGE_HOT_INVITATION",
+            "status": "SUCCESS"
+          },
+          {
+            "type": "CALENDAR_BOOKING",
+            "status": "SUCCESS"
+          },
+          {
+            "type": "MESSAGE_BOOKING_CONFIRMATION",
+            "status": "SUCCESS"
+          }
+        ],
+        "clarification_questions": [],
+        "audit_models": [
+          "gemini-3.5-flash-lite"
+        ]
+      },
+      "ui_result": "Processed 1c47e18f-30b1-4389-89cd-f4e44cff4bfe · Gemini · QUALIFICATION_COMPLETE · route BOOK_CONSULTATION",
+      "crm_ui_verified": true,
+      "ledger_before": 57,
+      "ledger_after": 58
+    },
+    {
+      "id": "W03",
+      "message": "Hello, I work in the marketing department at XYZ Retail\nin Mumbai.\n\nWe are exploring an e-commerce website redesign to\nimprove our online presence. We may consider starting\nthe project in the next 3 to 6 months.\n\nOur tentative budget is between $10,000 and $15,000,\nbut management has not approved it yet. I am responsible\nfor researching vendors, but our director will make the\nfinal decision.\n\nFor now, please share your service packages and portfolio.\nWe are not ready to schedule a consultation.",
+      "initial": null,
+      "clarification_reply": null,
+      "clarification_result": null,
+      "booking": null,
+      "ui_result": "Qualification did not complete. Review the error queue before retrying.",
+      "crm_ui_verified": false,
+      "ledger_before": 58,
+      "ledger_after": 59
+    },
+    {
+      "id": "C03",
+      "message": "Hello, I came across your website while browsing online.\n\nWe do not currently have any requirement for website\ndevelopment, redesign or other digital services.\nWe have no allocated budget and no planned timeline\nfor any project.\n\nI am not responsible for purchasing decisions.\nI am simply collecting general information for\nfuture reference.\n\nPlease share your general company brochure.\nI do not require a consultation at this time.",
+      "initial": {
+        "event_id": "c3870d7e-3983-431a-bb17-2741b87755b2",
+        "lead_id": "fe6bc97c-3760-57b6-b39d-193215bbd005",
+        "provider": "Gemini",
+        "outcome": "CLARIFICATION_REQUIRED",
+        "route": "FOLLOW_UP",
+        "status": "AWAITING_CLARIFICATION",
+        "score": null,
+        "classification": null,
+        "confidence": null,
+        "reason": null,
+        "qualification": {
+          "need": null,
+          "service_category": null,
+          "budget_amount": null,
+          "budget_text": "no allocated budget",
+          "currency": null,
+          "timeline": "no planned timeline",
+          "urgency": "UNKNOWN",
+          "decision_maker": false,
+          "company": "PQR Enterprises",
+          "company_size": null,
+          "location": "Delhi",
+          "language": "en",
+          "consultation_requested": false,
+          "missing_critical_fields": [
+            "need"
+          ],
+          "uncertainty_flags": [],
+          "evidence": [
+            {
+              "field_name": "budget_text",
+              "source_text": "We have no allocated budget"
+            },
+            {
+              "field_name": "timeline",
+              "source_text": "no planned timeline"
+            },
+            {
+              "field_name": "decision_maker",
+              "source_text": "I am not responsible for purchasing decisions."
+            },
+            {
+              "field_name": "company",
+              "source_text": "PQR Enterprises"
+            },
+            {
+              "field_name": "location",
+              "source_text": "Delhi"
+            }
+          ]
+        },
+        "actions": [
+          {
+            "type": "MESSAGE_CLARIFICATION",
+            "status": "SUCCESS"
+          }
+        ],
+        "clarification_questions": [
+          [
+            "What outcome or service would you like help with?"
+          ]
+        ],
+        "audit_models": [
+          "gemini-3.5-flash-lite"
+        ]
+      },
+      "clarification_reply": null,
+      "clarification_result": null,
+      "booking": null,
+      "ui_result": "Processed c3870d7e-3983-431a-bb17-2741b87755b2 · Gemini · CLARIFICATION_REQUIRED · route FOLLOW_UP",
+      "crm_ui_verified": true,
+      "ledger_before": 59,
+      "ledger_after": 60
+    },
+    {
+      "id": "H01",
+      "message": "Hi, I'm interested in your services and would like to get\nstarted as soon as possible. Could you please share your\npricing, available packages, and the process to proceed?\nI'd like to discuss this with your sales team today.",
+      "initial": {
+        "event_id": "4d7be470-91a6-4381-bb4b-d1a7de03c156",
+        "lead_id": "21816a37-f489-51fb-9bcf-8edaddd9501a",
+        "provider": "Gemini",
+        "outcome": "CLARIFICATION_REQUIRED",
+        "route": "FOLLOW_UP",
+        "status": "AWAITING_CLARIFICATION",
+        "score": null,
+        "classification": null,
+        "confidence": null,
+        "reason": null,
+        "qualification": {
+          "need": "pricing, available packages, and the process to proceed",
+          "service_category": null,
+          "budget_amount": null,
+          "budget_text": null,
+          "currency": null,
+          "timeline": "as soon as possible",
+          "urgency": "IMMEDIATE",
+          "decision_maker": null,
+          "company": null,
+          "company_size": null,
+          "location": null,
+          "language": "en",
+          "consultation_requested": true,
+          "missing_critical_fields": [
+            "budget",
+            "decision_maker"
+          ],
+          "uncertainty_flags": [],
+          "evidence": [
+            {
+              "field_name": "timeline",
+              "source_text": "as soon as possible"
+            },
+            {
+              "field_name": "urgency",
+              "source_text": "today"
+            },
+            {
+              "field_name": "consultation_requested",
+              "source_text": "I'd like to discuss this with your sales team today."
+            }
+          ]
+        },
+        "actions": [
+          {
+            "type": "MESSAGE_CLARIFICATION",
+            "status": "SUCCESS"
+          }
+        ],
+        "clarification_questions": [
+          [
+            "Do you have a budget range or currency in mind?",
+            "Will you make the decision, or should another decision-maker be included?"
+          ]
+        ],
+        "audit_models": [
+          "gemini-3.5-flash-lite"
+        ]
+      },
+      "clarification_reply": "We need a complete e-commerce website redesign for\nour retail company. Our approved budget is $25,000.\nI am the company owner and final decision-maker.\nWe want to start within the next 7 days.",
+      "clarification_result": {
+        "event_id": "459e0ba9-b183-459f-bde9-29ff000db814",
+        "lead_id": "21816a37-f489-51fb-9bcf-8edaddd9501a",
+        "provider": "Gemini",
+        "outcome": "QUALIFICATION_COMPLETE",
+        "route": "BOOK_CONSULTATION",
+        "status": "SCORED",
+        "score": 9,
+        "classification": "HOT",
+        "confidence": 0.94,
+        "reason": "Need: 3/3 - specific actionable requirement\nTimeline: 2/2 - immediate urgency\nBudget: 2/2 - explicit positive budget amount\nAuthority: 1/1 - decision-making authority confirmed\nBusiness context: 0/1 - business context insufficient\nConsultation intent: 1/1 - consultation explicitly requested\nTotal: 9/10\nClassification: HOT",
+        "qualification": {
+          "need": "complete e-commerce website redesign",
+          "service_category": "Web Design",
+          "budget_amount": "25000",
+          "budget_text": "$25,000",
+          "currency": "USD",
+          "timeline": "within the next 7 days",
+          "urgency": "IMMEDIATE",
+          "decision_maker": true,
+          "company": null,
+          "company_size": null,
+          "location": null,
+          "language": "en",
+          "consultation_requested": true,
+          "missing_critical_fields": [],
+          "uncertainty_flags": [],
+          "evidence": [
+            {
+              "field_name": "timeline",
+              "source_text": "We want to start within the next 7 days."
+            },
+            {
+              "field_name": "urgency",
+              "source_text": "today"
+            },
+            {
+              "field_name": "consultation_requested",
+              "source_text": "I'd like to discuss this with your sales team today."
+            },
+            {
+              "field_name": "need",
+              "source_text": "We need a complete e-commerce website redesign forour retail company."
+            },
+            {
+              "field_name": "budget_text",
+              "source_text": "Our approved budget is $25,000."
+            },
+            {
+              "field_name": "decision_maker",
+              "source_text": "I am the company owner and final decision-maker."
+            }
+          ]
+        },
+        "actions": [
+          {
+            "type": "MESSAGE_CLARIFICATION",
+            "status": "SUCCESS"
+          },
+          {
+            "type": "MESSAGE_HOT_INVITATION",
+            "status": "SUCCESS"
+          }
+        ],
+        "clarification_questions": [
+          [
+            "Do you have a budget range or currency in mind?",
+            "Will you make the decision, or should another decision-maker be included?"
+          ]
+        ],
+        "audit_models": [
+          "gemini-3.5-flash-lite"
+        ]
+      },
+      "booking": null,
+      "ui_result": "Processed 4d7be470-91a6-4381-bb4b-d1a7de03c156 · Gemini · CLARIFICATION_REQUIRED · route FOLLOW_UP",
+      "crm_ui_verified": true,
+      "ledger_before": 60,
+      "ledger_after": 62
+    },
+    {
+      "id": "H02",
+      "message": "Hello, I'm looking for an e-commerce website redesign for\nmy company, ABC, based in Jabalpur. Our budget is\napproximately $25,000, and we need the project completed\nas soon as possible. I'm the decision-maker for this project\nand would like to schedule a consultation with your team\nimmediately. Please contact me to discuss the requirement.",
+      "initial": null,
+      "clarification_reply": null,
+      "clarification_result": null,
+      "booking": null,
+      "ui_result": "Qualification did not complete. Review the error queue before retrying.",
+      "crm_ui_verified": false,
+      "ledger_before": 62,
+      "ledger_after": 63
+    },
+    {
+      "id": "W01",
+      "message": "Hello, I came across your company and I'm interested in\nlearning more about your services. I'm exploring a few\noptions at the moment and would like to understand your\npricing, features, and how your solution could help me.\nI'm not planning to purchase immediately, but I may\nconsider moving forward in the coming weeks.",
+      "initial": {
+        "event_id": "99a7a863-4be7-40e6-97c8-3b83287b8596",
+        "lead_id": "3103682e-a12d-5340-be1a-4f7f0fcdc95b",
+        "provider": "Gemini",
+        "outcome": "CLARIFICATION_REQUIRED",
+        "route": "FOLLOW_UP",
+        "status": "AWAITING_CLARIFICATION",
+        "score": null,
+        "classification": null,
+        "confidence": null,
+        "reason": null,
+        "qualification": {
+          "need": "Learning more about services, pricing, features, and how the solution could help",
+          "service_category": null,
+          "budget_amount": null,
+          "budget_text": null,
+          "currency": null,
+          "timeline": "coming weeks",
+          "urgency": "SHORT_TERM",
+          "decision_maker": null,
+          "company": null,
+          "company_size": null,
+          "location": null,
+          "language": "en",
+          "consultation_requested": true,
+          "missing_critical_fields": [
+            "budget",
+            "decision_maker"
+          ],
+          "uncertainty_flags": [
+            "Exploring options, no immediate purchase planned"
+          ],
+          "evidence": [
+            {
+              "field_name": "need",
+              "source_text": "I'm interested in learning more about your services. I'm exploring a few options at the moment and would like to understand your pricing, features, and how your solution could help me."
+            },
+            {
+              "field_name": "timeline",
+              "source_text": "I'm not planning to purchase immediately, but I may consider moving forward in the coming weeks."
+            },
+            {
+              "field_name": "urgency",
+              "source_text": "I may consider moving forward in the coming weeks."
+            }
+          ]
+        },
+        "actions": [
+          {
+            "type": "MESSAGE_CLARIFICATION",
+            "status": "SUCCESS"
+          }
+        ],
+        "clarification_questions": [
+          [
+            "Do you have a budget range or currency in mind?",
+            "Will you make the decision, or should another decision-maker be included?"
+          ]
+        ],
+        "audit_models": [
+          "gemini-3.5-flash-lite"
+        ]
+      },
+      "clarification_reply": null,
+      "clarification_result": null,
+      "booking": null,
+      "ui_result": "Processed 99a7a863-4be7-40e6-97c8-3b83287b8596 · Gemini · CLARIFICATION_REQUIRED · route FOLLOW_UP",
+      "crm_ui_verified": true,
+      "ledger_before": 63,
+      "ledger_after": 64
+    },
+    {
+      "id": "W02",
+      "message": "Hi, I recently came across your website and I'm interested\nin learning more about your e-commerce website redesign\nservices. My company, ABC, is based in Jabalpur. We are\nexploring options and have an estimated budget of $25,000.\nWe may start the project within the next 2–3 months.\nI'm involved in the decision-making process and would\nappreciate a consultation to understand your packages,\npricing, and approach. Please share some details.\nThank you!",
+      "initial": {
+        "event_id": "290e3ecb-4566-4810-be14-c542bda672c0",
+        "lead_id": "687c70d3-402d-56b7-a544-b79c2adf66a0",
+        "provider": "Gemini",
+        "outcome": "QUALIFICATION_COMPLETE",
+        "route": "BOOK_CONSULTATION",
+        "status": "SCORED",
+        "score": 10,
+        "classification": "HOT",
+        "confidence": 0.8,
+        "reason": "Need: 3/3 - specific actionable requirement\nTimeline: 2/2 - near-term urgency\nBudget: 2/2 - explicit positive budget amount\nAuthority: 1/1 - decision-making authority confirmed\nBusiness context: 1/1 - meaningful company or business context supplied\nConsultation intent: 1/1 - consultation explicitly requested\nTotal: 10/10\nClassification: HOT",
+        "qualification": {
+          "need": "e-commerce website redesign",
+          "service_category": "website redesign",
+          "budget_amount": "25000",
+          "budget_text": "$25,000",
+          "currency": "USD",
+          "timeline": "next 2-3 months",
+          "urgency": "SHORT_TERM",
+          "decision_maker": true,
+          "company": "ABC",
+          "company_size": null,
+          "location": "Jabalpur",
+          "language": "en",
+          "consultation_requested": true,
+          "missing_critical_fields": [],
+          "uncertainty_flags": [],
+          "evidence": [
+            {
+              "field_name": "need",
+              "source_text": "interested in learning more about your e-commerce website redesign services"
+            },
+            {
+              "field_name": "service_category",
+              "source_text": "e-commerce website redesign"
+            },
+            {
+              "field_name": "budget_text",
+              "source_text": "estimated budget of $25,000"
+            },
+            {
+              "field_name": "budget_amount",
+              "source_text": "25,000"
+            },
+            {
+              "field_name": "currency",
+              "source_text": "$25,000"
+            },
+            {
+              "field_name": "timeline",
+              "source_text": "within the next 2–3 months"
+            },
+            {
+              "field_name": "urgency",
+              "source_text": "within the next 2–3 months"
+            },
+            {
+              "field_name": "decision_maker",
+              "source_text": "I'm involved in the decision-making process"
+            },
+            {
+              "field_name": "company",
+              "source_text": "My company, ABC"
+            },
+            {
+              "field_name": "location",
+              "source_text": "based in Jabalpur"
+            },
+            {
+              "field_name": "consultation_requested",
+              "source_text": "would appreciate a consultation"
+            }
+          ]
+        },
+        "actions": [
+          {
+            "type": "MESSAGE_HOT_INVITATION",
+            "status": "SUCCESS"
+          }
+        ],
+        "clarification_questions": [],
+        "audit_models": [
+          "gemini-3.5-flash-lite"
+        ]
+      },
+      "clarification_reply": null,
+      "clarification_result": null,
+      "booking": null,
+      "ui_result": "Processed 290e3ecb-4566-4810-be14-c542bda672c0 · Gemini · QUALIFICATION_COMPLETE · route BOOK_CONSULTATION",
+      "crm_ui_verified": true,
+      "ledger_before": 64,
+      "ledger_after": 65
+    },
+    {
+      "id": "C01",
+      "message": "Hi, I just came across your website and wanted to know\na little more about what your company offers. I'm\ncurrently not looking for any specific service, but I'd\nbe happy to receive some general information for future\nreference. Thank you!",
+      "initial": {
+        "event_id": "ee574fdd-1158-4b9d-aca2-c1fe1ad288c0",
+        "lead_id": "058ca8b9-a2a3-57bc-b96a-de46d9120d46",
+        "provider": "Gemini",
+        "outcome": "CLARIFICATION_REQUIRED",
+        "route": "FOLLOW_UP",
+        "status": "AWAITING_CLARIFICATION",
+        "score": null,
+        "classification": null,
+        "confidence": null,
+        "reason": null,
+        "qualification": {
+          "need": "General information about company offerings for future reference",
+          "service_category": null,
+          "budget_amount": null,
+          "budget_text": null,
+          "currency": null,
+          "timeline": null,
+          "urgency": "UNKNOWN",
+          "decision_maker": null,
+          "company": null,
+          "company_size": null,
+          "location": null,
+          "language": "en",
+          "consultation_requested": false,
+          "missing_critical_fields": [
+            "budget",
+            "timeline",
+            "decision_maker"
+          ],
+          "uncertainty_flags": [
+            "No specific service needed at this time"
+          ],
+          "evidence": [
+            {
+              "field_name": "need",
+              "source_text": "I'm currently not looking for any specific service, but I'd be happy to receive some general information for future reference."
+            }
+          ]
+        },
+        "actions": [
+          {
+            "type": "MESSAGE_CLARIFICATION",
+            "status": "SUCCESS"
+          }
+        ],
+        "clarification_questions": [
+          [
+            "Do you have a budget range or currency in mind?",
+            "When would you ideally like this completed?"
+          ]
+        ],
+        "audit_models": [
+          "gemini-3.5-flash-lite"
+        ]
+      },
+      "clarification_reply": null,
+      "clarification_result": null,
+      "booking": null,
+      "ui_result": "Processed ee574fdd-1158-4b9d-aca2-c1fe1ad288c0 · Gemini · CLARIFICATION_REQUIRED · route FOLLOW_UP",
+      "crm_ui_verified": true,
+      "ledger_before": 65,
+      "ledger_after": 66
+    },
+    {
+      "id": "C02",
+      "message": "Hi, I recently came across your website and wanted to know\na little more about your e-commerce website redesign\nservices. My company, ABC, is based in Jabalpur.\nWe don't currently have any plans to redesign our website\nor a specific budget allocated for this service. I'm just\nexploring and collecting information for future reference.\nThere is no immediate requirement, but you can share your\ngeneral service details and brochure. Thank you!",
+      "initial": {
+        "event_id": "98ed35ef-ee30-46b8-b932-c2358a907b82",
+        "lead_id": "25bc8d37-bac2-59c0-be76-570fde6f1c81",
+        "provider": "Gemini",
+        "outcome": "CLARIFICATION_REQUIRED",
+        "route": "FOLLOW_UP",
+        "status": "AWAITING_CLARIFICATION",
+        "score": null,
+        "classification": null,
+        "confidence": null,
+        "reason": null,
+        "qualification": {
+          "need": "Explore and collect information for future reference regarding e-commerce website redesign services.",
+          "service_category": "e-commerce website redesign",
+          "budget_amount": null,
+          "budget_text": "We don't currently have any plans to redesign our website or a specific budget allocated for this service.",
+          "currency": null,
+          "timeline": "future reference",
+          "urgency": "LONG_TERM",
+          "decision_maker": null,
+          "company": "ABC",
+          "company_size": null,
+          "location": "Jabalpur",
+          "language": "en",
+          "consultation_requested": false,
+          "missing_critical_fields": [
+            "decision_maker"
+          ],
+          "uncertainty_flags": [],
+          "evidence": [
+            {
+              "field_name": "need",
+              "source_text": "I'm just exploring and collecting information for future reference."
+            },
+            {
+              "field_name": "service_category",
+              "source_text": "e-commerce website redesign services"
+            },
+            {
+              "field_name": "budget_text",
+              "source_text": "We don't currently have any plans to redesign our website or a specific budget allocated for this service."
+            },
+            {
+              "field_name": "timeline",
+              "source_text": "for future reference"
+            },
+            {
+              "field_name": "urgency",
+              "source_text": "There is no immediate requirement"
+            },
+            {
+              "field_name": "company",
+              "source_text": "My company, ABC"
+            },
+            {
+              "field_name": "location",
+              "source_text": "is based in Jabalpur"
+            }
+          ]
+        },
+        "actions": [
+          {
+            "type": "MESSAGE_CLARIFICATION",
+            "status": "SUCCESS"
+          }
+        ],
+        "clarification_questions": [
+          [
+            "Will you make the decision, or should another decision-maker be included?"
+          ]
+        ],
+        "audit_models": [
+          "gemini-3.5-flash-lite"
+        ]
+      },
+      "clarification_reply": null,
+      "clarification_result": null,
+      "booking": null,
+      "ui_result": "Processed 98ed35ef-ee30-46b8-b932-c2358a907b82 · Gemini · CLARIFICATION_REQUIRED · route FOLLOW_UP",
+      "crm_ui_verified": true,
+      "ledger_before": 66,
+      "ledger_after": 67
+    }
+  ],
+  "reservations": [
+    {
+      "variant": "browser_live",
+      "case_id": "1c47e18f-30b1-4389-89cd-f4e44cff4bfe",
+      "reserved_at_utc": "2026-12-18T17:26:17.195745+00:00",
+      "errors": []
+    },
+    {
+      "variant": "browser_live",
+      "case_id": "8734ea60-2d9b-4c01-ab61-3559e96c5d76",
+      "reserved_at_utc": "2026-12-18T17:26:21.432240+00:00",
+      "errors": [
+        {
+          "code": "schema_validation",
+          "attempts": 1,
+          "max_attempts": 1,
+          "status": "HUMAN_REVIEW",
+          "category": "schema_validation",
+          "http_status": null
+        },
+        {
+          "code": "human_review",
+          "attempts": 0,
+          "max_attempts": 3,
+          "status": "HUMAN_REVIEW",
+          "category": null,
+          "http_status": null
+        }
+      ]
+    },
+    {
+      "variant": "browser_live",
+      "case_id": "c3870d7e-3983-431a-bb17-2741b87755b2",
+      "reserved_at_utc": "2026-12-18T17:26:24.402544+00:00",
+      "errors": []
+    },
+    {
+      "variant": "browser_live",
+      "case_id": "4d7be470-91a6-4381-bb4b-d1a7de03c156",
+      "reserved_at_utc": "2026-12-18T17:26:34.949375+00:00",
+      "errors": []
+    },
+    {
+      "variant": "browser_live",
+      "case_id": "459e0ba9-b183-459f-bde9-29ff000db814",
+      "reserved_at_utc": "2026-12-18T17:26:42.488290+00:00",
+      "errors": []
+    },
+    {
+      "variant": "browser_live",
+      "case_id": "75ee7123-b394-4a3c-bd37-7b560041560b",
+      "reserved_at_utc": "2026-12-18T17:26:46.303969+00:00",
+      "errors": [
+        {
+          "code": "provider_transient",
+          "attempts": 1,
+          "max_attempts": 1,
+          "status": "HUMAN_REVIEW",
+          "category": "provider_transient",
+          "http_status": 503
+        },
+        {
+          "code": "human_review",
+          "attempts": 0,
+          "max_attempts": 3,
+          "status": "HUMAN_REVIEW",
+          "category": null,
+          "http_status": null
+        }
+      ]
+    },
+    {
+      "variant": "browser_live",
+      "case_id": "99a7a863-4be7-40e6-97c8-3b83287b8596",
+      "reserved_at_utc": "2026-12-18T17:26:49.549839+00:00",
+      "errors": []
+    },
+    {
+      "variant": "browser_live",
+      "case_id": "290e3ecb-4566-4810-be14-c542bda672c0",
+      "reserved_at_utc": "2026-12-18T17:26:55.313055+00:00",
+      "errors": []
+    },
+    {
+      "variant": "browser_live",
+      "case_id": "ee574fdd-1158-4b9d-aca2-c1fe1ad288c0",
+      "reserved_at_utc": "2026-12-18T17:27:04.721374+00:00",
+      "errors": []
+    },
+    {
+      "variant": "browser_live",
+      "case_id": "98ed35ef-ee30-46b8-b932-c2358a907b82",
+      "reserved_at_utc": "2026-12-18T17:27:10.026207+00:00",
+      "errors": []
+    }
+  ]
+}

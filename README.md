@@ -88,7 +88,7 @@ $Python = '.\.venv\Scripts\python.exe'
 Copy-Item .env.example .env  # only if .env does not already exist
 ```
 
-Never overwrite an existing `.env`. Keep credentials there or in process environment variables; `.env` is ignored by Git. The process environment takes precedence over values loaded from `.env`. Default provider configuration is fake/offline. See [beginner setup](docs/beginner_setup.md) and [environment configuration](docs/environment_setup.md).
+Never overwrite an existing `.env`. Keep credentials there or in process environment variables; `.env` is ignored by Git. The process environment takes precedence over values loaded from `.env`. Default provider configuration is fake/offline. See the [beginner setup guide](docs/beginner_setup.md).
 
 ## Quick start: offline and live modes
 
@@ -122,7 +122,7 @@ Set `LLM_PROVIDER=gemini`, `LLM_MODEL=gemini-3.5-flash-lite`, and a private `LLM
 | `QUALIFICATION_MAX_CLARIFICATION_ROUNDS` | Bounded clarification rounds. |
 | `MAX_AUTOMATED_MESSAGES_PER_LEAD` | Per-lead outbound cap. |
 
-Configuration loads the project `.env`; explicit process variables take precedence. See [.env.example](.env.example) and [environment setup](docs/environment_setup.md).
+Configuration loads the project `.env`; explicit process variables take precedence. See [.env.example](.env.example) and [beginner setup](docs/beginner_setup.md).
 
 ## API and example requests
 

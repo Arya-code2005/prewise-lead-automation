@@ -1,6 +1,6 @@
 {
   "maximum": 150,
-  "requests_used": 56,
+  "requests_used": 67,
   "preflight_smoke_attempts_conservatively_counted": 1,
   "requests": [
     {
@@ -277,6 +277,61 @@
       "variant": "browser_live",
       "case_id": "647da412-d7c5-4345-a144-142338187884",
       "reserved_at_utc": "2026-12-18T16:38:44.888698+00:00"
+    },
+    {
+      "variant": "browser_live",
+      "case_id": "5f5ae447-ca14-4f29-bac6-a96642137581",
+      "reserved_at_utc": "2026-12-18T17:14:44.259730+00:00"
+    },
+    {
+      "variant": "browser_live",
+      "case_id": "1c47e18f-30b1-4389-89cd-f4e44cff4bfe",
+      "reserved_at_utc": "2026-12-18T17:26:17.195745+00:00"
+    },
+    {
+      "variant": "browser_live",
+      "case_id": "8734ea60-2d9b-4c01-ab61-3559e96c5d76",
+      "reserved_at_utc": "2026-12-18T17:26:21.432240+00:00"
+    },
+    {
+      "variant": "browser_live",
+      "case_id": "c3870d7e-3983-431a-bb17-2741b87755b2",
+      "reserved_at_utc": "2026-12-18T17:26:24.402544+00:00"
+    },
+    {
+      "variant": "browser_live",
+      "case_id": "4d7be470-91a6-4381-bb4b-d1a7de03c156",
+      "reserved_at_utc": "2026-12-18T17:26:34.949375+00:00"
+    },
+    {
+      "variant": "browser_live",
+      "case_id": "459e0ba9-b183-459f-bde9-29ff000db814",
+      "reserved_at_utc": "2026-12-18T17:26:42.488290+00:00"
+    },
+    {
+      "variant": "browser_live",
+      "case_id": "75ee7123-b394-4a3c-bd37-7b560041560b",
+      "reserved_at_utc": "2026-12-18T17:26:46.303969+00:00"
+    },
+    {
+      "variant": "browser_live",
+      "case_id": "99a7a863-4be7-40e6-97c8-3b83287b8596",
+      "reserved_at_utc": "2026-12-18T17:26:49.549839+00:00"
+    },
+    {
+      "variant": "browser_live",
+      "case_id": "290e3ecb-4566-4810-be14-c542bda672c0",
+      "reserved_at_utc": "2026-12-18T17:26:55.313055+00:00"
+    },
+    {
+      "variant": "browser_live",
+      "case_id": "ee574fdd-1158-4b9d-aca2-c1fe1ad288c0",
+      "reserved_at_utc": "2026-12-18T17:27:04.721374+00:00"
+    },
+    {
+      "variant": "browser_live",
+      "case_id": "98ed35ef-ee30-46b8-b932-c2358a907b82",
+      "reserved_at_utc": "2026-12-18T17:27:10.026207+00:00"
     }
   ]
 }

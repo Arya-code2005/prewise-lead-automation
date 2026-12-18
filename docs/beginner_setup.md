@@ -53,6 +53,30 @@ Success means pytest and Ruff pass. The latest Windows suite has 277 passing tes
 | The demo works but live Gemini fails | Offline setup is verified independently. Live evaluation needs private credentials and provider quota. Keep the saved request ledger. |
 | API capture returned a receipt but no message appeared | Capture and workflow processing are separate entry points. Follow the processing command in README. |
 
-When handing the project to another person, include source, tests, prompts, schemas, documentation and synthetic evaluation evidence. Omit `.env`, virtual environments, caches and demo databases. Review the [submission checklist](final_submission_checklist.md) and [return-to-original-laptop guide](return_to_original_laptop.md).
+When handing the project to another person, include source, tests, prompts, schemas, documentation and synthetic evaluation evidence. Omit `.env`, virtual environments, caches and demo databases. Review the [submission checklist](final_submission_checklist.md).
 
-The prepared local bundle is `handover/PrewiseLeadAutomation.zip`. Extract it and open the inner `PrewiseLeadAutomation` folder before running setup. The ZIP includes `.env.example` with the fake-provider default. It excludes private `.env`, Git metadata, virtual environments and local databases. Runtime setup/demo/tests work from an extracted source copy. Git/history publication checks require the original Git checkout.
+
+## Environment configuration
+
+The app loads the project-root .env. Explicit process environment variables take precedence.
+Copy .env.example to .env only if .env does not already exist. Keep credentials private.
+The default is offline. To make Live AI Qualification available, configure LLM_PROVIDER=gemini,
+LLM_MODEL and LLM_API_KEY privately. The browser asks for consent for each live request and
+uses the persistent request budget. Offline Demo never calls Gemini. See [browser demo](browser_demo.md).
+
+## Linux setup
+
+From the project root, with Python 3.12 installed
+
+```sh
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install -e '.[dev]'
+test -f .env || cp .env.example .env
+python evaluation/validate_dataset.py
+python -m pytest -q
+python -m ruff check .
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8001
+```
+
+Open [the local dashboard](http://127.0.0.1:8001/demo). Stop the server with Ctrl+C.

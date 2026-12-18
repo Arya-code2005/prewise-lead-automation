@@ -45,7 +45,6 @@ The reviewed confirmed defects are the prior production opt-out miss and the eva
 - `evaluation/results/request_ledger.json` is the persistent shared budget.
 - `reports/step_17/` contains API, clean-source, setup, demo, security/integrity and verification artifacts.
 - `reports/continuation_baseline_hashes.json` records pre-continuation evidence hashes. Original artifacts are preserved, with the ledger change expected.
-- `reports/PAUSED_HANDOFF_DEC18.md` is a historical pause snapshot. This latest handoff supersedes its pending-work descriptions.
 
 ## Setup on either laptop
 
@@ -57,11 +56,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Start.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\Start.ps1 -Mode Tests
 ```
 
-The setup script preserves existing configuration and chooses a working local environment. The demo uses disclosed FakeLLMClient fixtures, simulated actions and isolated databases. Slot selection is explicit. [The beginner guide](beginner_setup.md) and [return instructions](return_to_original_laptop.md) explain transfer and troubleshooting.
+The setup script preserves existing configuration and chooses a working local environment. See the [beginner guide](beginner_setup.md) for setup and troubleshooting.
 
 Include the scoped `.gitattributes` rules in the transfer and reviewed commit. They preserve byte-hashed inputs, artifacts and revision sources across Git checkouts. The final preservation check confirms 27 original files unchanged, with only the expected shared ledger advance.
 
-For a protected in-place ZIP transfer, put `Update-LeadAutomation.ps1` beside `PrewiseLeadAutomation.zip` on the original laptop and run it. Default target is `E:\Lead_Automation`. It verifies a full sibling backup before copying, preserves configuration/environments/Git/data, and restores touched source files on copy failure. The transfer guide documents explicit parameters and conflict handling.
 
 ## Next candidate actions
 

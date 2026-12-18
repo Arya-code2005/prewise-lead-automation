@@ -29,7 +29,7 @@ Local copied-dependency and fresh-install environments each passed 259 tests wit
 
 The handover ZIP was additionally extracted and passed full guided setup, 259 tests, Ruff and the offline demo in a new environment. It is prepared locally under `handover/` for transfer and has not been uploaded.
 
-The original root is `E:\Lead_Automation`; this checkout is `F:\lead automation`. Original private configuration and `.venv/pyvenv.cfg` were preserved. Guided root scripts use source-relative paths. The [beginner guide](beginner_setup.md) and [return instructions](return_to_original_laptop.md) explain operation.
+Guided root scripts use source-relative paths. See the [beginner guide](beginner_setup.md) for operation.
 
 The link and credential-pattern subchecks passed at transfer. The current final release scanner still exits 1 on the documented historical manifest hash delta. Scoped `.gitattributes` rules preserve hashed evaluation files during future Git checkouts. Twenty Step 16–18 subtask reports and all three final step reports are present.
 
@@ -37,7 +37,7 @@ The link and credential-pattern subchecks passed at transfer. The current final 
 
 Live evaluation is incomplete. Paired HOT recall is 5/8, below the proposed target. Candidate review of the reflection, actual public repository, video recording/upload, official form URL and submission are outstanding. Prepared local artifacts do not establish submission.
 
-See [the final project report](../reports/PROJECT_FINAL_REPORT.md), [latest handoff](agent_handoff.md), [evaluation report](evaluation_report.md) and [submission checklist](final_submission_checklist.md). Earlier status and verification provenance are preserved in [the historical tracker](../reports/project_status_before_continuation.md).
+See [the final project report](../reports/PROJECT_FINAL_REPORT.md), [latest handoff](agent_handoff.md), [evaluation report](evaluation_report.md) and [submission checklist](final_submission_checklist.md).
 
 ## Interactive browser demo checkpoint
 
