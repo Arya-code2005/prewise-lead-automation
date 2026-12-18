@@ -1,0 +1,10 @@
+{
+  "setup_skip_install": "passed separately against transferred dependencies",
+  "noninteractive_demo": "passed separately",
+  "interactive_slot_selection": "passed, simulated customer selected offered slot 1",
+  "booking_outcome": "BOOKED",
+  "private_configuration_preserved": true,
+  "external_provider_calls": 0,
+  "original_venv_configuration_preserved": true,
+  "preservation_verification": "Before/after byte hashes compared without emitting values."
+}

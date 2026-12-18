@@ -1,0 +1,18 @@
+{
+  "kind": "clean_source_directory_smoke",
+  "fresh_environment": true,
+  "external_provider_calls": 0,
+  "dataset_validation": "passed",
+  "demo_scenarios": {
+    "hot": "BOOK_CONSULTATION",
+    "warm": "FOLLOW_UP",
+    "cold": "PARK",
+    "adversarial": "HUMAN_REVIEW",
+    "optout": "NO_ACTION",
+    "recovery": "FOLLOW_UP"
+  },
+  "replay_check": "passed",
+  "source_loaded_from_clean_directory": true,
+  "private_env_copied": false,
+  "passed": true
+}

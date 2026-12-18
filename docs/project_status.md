@@ -1,40 +1,43 @@
-# Project Status
+# Project status, final local preparation
 
-| Step | Description | Status | Progress | Latest verification / checkpoint |
-|---|---|---|---:|---|
-| 01 | Project initialization and repository setup | COMPLETED | 100% | User-reported acceptance and local verification; `e05d100` historical checkpoint |
-| 02 | Architecture and domain contracts | COMPLETED | 100% | Completed and committed before Step 03 |
-| 03 | Database and repository layer | COMPLETED | 100% | 30 tests and Ruff passed per user; final checkpoint `dfb139e` |
-| 04 | Lead status state machine | COMPLETED | 100% | 37 tests and Ruff passed per user; checkpoint `ddfd04f` |
-| 05 | Instagram and website lead capture | COMPLETED | 100% | 43 tests and Ruff passed per user; checkpoint `09dc21c` |
-| 06 | Payload normalization | COMPLETED | 100% | 48 tests and Ruff passed per user; checkpoint `a376ec5` |
-| 07 | Deduplication and webhook idempotency | COMPLETED | 100% | 55 tests and Ruff passed per user; checkpoint `cf503e9` |
-| 08 | LLM provider integration and structured extraction | COMPLETED | 100% | Mocked provider suite/Ruff passed; user later verified live Gemini smoke |
-| 09 | Qualification and clarification workflow | COMPLETED | 100% | Completed before Step 10 checkpoint |
-| 10 | Deterministic scoring engine | COMPLETED | 100% | 143 tests and Ruff passed at user-reported Step 10 checkpoint `e7212c4` |
-| 11 | Routing and simulated automated actions | COMPLETED | 100% | 177 passed, 0 failed, 1 existing warning; Ruff passed; local changes uncommitted |
-| 12 | Reliability, retries, and recovery | COMPLETED | 100% | User reports 190 passed, Ruff passed, committed at `adae87f` on `main` |
-| 13 | Guardrails, privacy, and audit logs | COMPLETED | 100% | Codex verification: 207 passed, 0 failed, 1 existing warning; Ruff passed; local changes uncommitted |
-| 14 | Synthetic dataset and evaluation harness | IMPLEMENTED | 100% | 40 synthetic scenarios; offline validator passed; 212 tests passed, 1 existing warning; Ruff passed |
-| 15 | Prompt comparison and failure analysis | NOT_STARTED | 0% | Awaiting authorization |
-| 16 | Documentation and product requirements | NOT_STARTED | 0% | Awaiting authorization |
-| 17 | Integration testing and final bug fixes | NOT_STARTED | 0% | Awaiting authorization |
-| 18 | Demo preparation and release | NOT_STARTED | 0% | Awaiting authorization |
+| Step | State | Evidence |
+| --- | --- | --- |
+| 01–14 | Existing implementation complete and preserved | Fresh full regression includes the existing workflow. |
+| 13B corrective work | Complete | Opt-out regressions and fresh 4/4 deterministic audit pass. |
+| 15C offline | Complete | 80/80 fake executions, duplicate audit 4/4, opt-out audit 4/4. |
+| 15C live | PARTIAL | 27/80 corrected case–prompt results, 13 matched completed cases; HTTP 429. |
+| 16 | Documentation prepared | README, diagram, prompt pack notes, rubric, evaluation, PRD, reflection draft and traceability. |
+| 17 | Local verification complete | 259 passed in each of two environments, Ruff, dataset, API, demo and clean-source checks. |
+| 18 | Preparation complete; manual release outstanding | Recording, interview, staging/publication and submission instructions ready. |
 
-## Current implementation
+## Verified checkpoint
 
-Steps 11–13 connect capture through normalization, deduplication, qualification/clarification, deterministic scoring, safety-first routing, simulated actions, and local recovery. HOT leads receive demo-only slots and can be booked only after explicit selection. WARM leads receive validated-fact follow-up; COLD leads are parked. Guardrail and opt-out checks stop unsafe outreach, and workflow decisions are linked in audit records.
+The latest transfer-helper regression passed 277 tests in each environment, with zero failures and the existing warning. `Update-LeadAutomation.ps1` adds verified backup, protected in-place transfer and rollback. Its real-ZIP smoke preserved all 996 copied Git metadata files and private/environment fixtures. Earlier 259-test evidence remains the historical finalization checkpoint.
 
-The user-reported live Gemini verification is: model `gemini-3.5-flash-lite`, prompt v1, 1,860.62 ms, 212 input tokens, 301 output tokens, 513 total tokens, valid Qualification. This is not a Codex-executed test. `qualification_v1` remains the default; v2 remains reserved for Step 15.
+Branch `main`, HEAD `efb1e04`. All changes remain local/uncommitted, including preserved work from before this continuation. The shared request ledger is 52/150 used, leaving 98 internal attempts. Provider quota is separate. No new Gemini calls occurred during final documentation/QA.
 
-Step 11 adds `BOOKED` to the status enum and permits `SCORED -> BOOKED`; this is an additive contract change needed to represent successful booking. The three-message default is an engineering assumption, not an approved business policy.
+Local copied-dependency and fresh-install environments each passed 259 tests with zero failures and one existing Starlette/HTTPX warning. Both use Python 3.12.16. Fresh installation and `pip check` passed. Python 3.11 remains a declared target without a fresh run.
 
-Step 12 implements bounded classified retries, deferred Retry-After handling, sanitized error queue metadata, safe simulated action retry, booking confirmation recovery, stale qualification recovery, and an operator recovery CLI. Step 13 adds deterministic pre-extraction safety checks, structured Gemini system/user separation, persisted review reasons, shared audit redaction, and audit metadata. Its SQLite migration adds `audit_logs.metadata_json`; domain contracts remain unchanged. See [reliability and recovery](reliability_and_recovery.md), [guardrails and privacy](guardrails_and_privacy.md), and the Step 12/13 final reports.
+The handover ZIP was additionally extracted and passed full guided setup, 259 tests, Ruff and the offline demo in a new environment. It is prepared locally under `handover/` for transfer and has not been uploaded.
 
-## Verification note
+The original root is `E:\Lead_Automation`; this checkout is `F:\lead automation`. Original private configuration and `.venv/pyvenv.cfg` were preserved. Guided root scripts use source-relative paths. The [beginner guide](beginner_setup.md) and [return instructions](return_to_original_laptop.md) explain operation.
 
-Codex-executed Step 11 verification used isolated temporary SQLite databases, FakeLLMClient, and simulated-only adapters. Full suite: 177 passed, 0 failed, with one existing Starlette/HTTPX TestClient deprecation warning. Ruff: all checks passed. The offline CLI HOT workflow and explicit booking-selection commands succeeded. No live Gemini call, real message, production calendar call, or Git commit was made during Step 11.
+The final local-link and pattern-based credential/integrity scan passes. Scoped `.gitattributes` rules preserve hashed evaluation files during future Git checkouts. Twenty Step 16–18 subtask reports and all three final step reports are present.
 
-Step 12 verification and checkpoint were user-reported: 190 passed, Ruff passed, commit `adae87f` on `main`. Codex-executed Step 13 verification: `.venv\Scripts\python.exe -m pytest -v` reported 207 passed, 0 failed, and one non-blocking Starlette/HTTPX TestClient deprecation warning; Ruff passed. Tests used synthetic inputs, isolated SQLite, fake LLM, and simulated adapters. No live provider call, real message, or booking was performed. Step 13 changes are local and uncommitted on `main` at base `adae87f`.
+## Remaining outcome gaps
 
-Step 14 added the frozen synthetic dataset at `evaluation/datasets/lead_cases_v1.jsonl` (40 records: 36 independent and 4 replay/dedup cases). The final manifest SHA-256 is `74e0d35ec3c49792140da6f7c577dcc52482efa7f3d6102115d8ee2bf67044d2`. Ground truth is manually rubric-annotated; no live Gemini call or model evaluation occurred. Codex ran the full suite: 212 passed, 0 failed, 1 existing Starlette/HTTPX TestClient warning. Focused dataset tests: 5 passed; offline dataset validator and Ruff passed. Step 15 has not started.
+Live evaluation is incomplete. Paired HOT recall is 5/8, below the proposed target. Candidate review of the reflection, actual public repository, video recording/upload, official form URL and submission are outstanding. Prepared local artifacts do not establish submission.
+
+See [the final project report](../reports/PROJECT_FINAL_REPORT.md), [latest handoff](agent_handoff.md), [evaluation report](evaluation_report.md) and [submission checklist](final_submission_checklist.md). Earlier status and verification provenance are preserved in [the historical tracker](../reports/project_status_before_continuation.md).
+
+## Interactive browser demo checkpoint
+
+The local browser demo is implemented at `http://127.0.0.1:8001/demo` because port 8000 was already occupied by an unrelated existing server. It uses the isolated SQLite database `data/demo/browser_demo.sqlite3`, synthetic fixtures, `FakeLLMClient`, and simulated messaging/calendar adapters. The initial Chrome walkthrough loaded the dashboard, capture/process flow and Evaluation Results page. HOT was processed to a persisted 10/10 result with a simulated invitation and offered slots. WARM was processed to 5/10, `FOLLOW_UP`, and persisted `FOLLOW_UP_SENT`; COLD was 1/10, `PARK`, `SCORED`, with no consultation action. At the end of that initial walkthrough, no slot had been selected. The stale-results display was fixed and covered by a regression. A subsequent QA checkpoint below selected a slot through the local API; no real meeting or message was sent.
+
+## Final pre-submission QA checkpoint — 18 December 2026
+
+Full regression after the demo status and duplicate-submit fixes: **287 passed, 0 failed**, with one existing Starlette/HTTPX TestClient deprecation warning. Ruff passed; the dataset validator passed with frozen SHA-256 `74e0d35ec3c49792140da6f7c577dcc52482efa7f3d6102115d8ee2bf67044d2`. Qualification prompts and labels/dataset are unchanged from the base checkpoint. Startup/root/health/demo and demo API endpoints returned HTTP 200. All six CLI scenarios passed in a temporary isolated database. No live provider calls were made.
+
+The demo backend was verified for one simulated HOT booking, repeated booking idempotency, webhook replay with unchanged lead/action counts, CRM/activity/audit reads, human review, recovery retry, clarification reply, and recorded evaluation data. These later QA actions were exercised through local HTTP/CLI; the requested visual browser walkthrough could not be completed because Windows Computer Use stopped on Escape. The browser still needs a candidate visual check for booking confirmation, console output, horizontal overflow and navigation.
+
+Two findings are recorded in [bug status](bug_status.md): the incorrect safety-stage labels were fixed with a regression assertion; simultaneous booking writes can cause one SQLite caller to receive `OperationalError: database is locked` although only one booking/confirmation persisted. The latter is P2 and remains open. The release scan found no key-pattern findings, tracked private paths or broken Markdown links; its overall status remains non-passing due to a preserved Step 15 manifest differing from the saved baseline. Do not rewrite that evidence. See [final pre-submission QA](../reports/qa_audit/FINAL_PRE_SUBMISSION_QA.md).

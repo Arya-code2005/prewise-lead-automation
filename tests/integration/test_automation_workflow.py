@@ -123,12 +123,22 @@ def test_hot_workflow_booking_replay_and_confirmation_failure_are_distinct(workf
     optout_event = add_website_event(workflow_db, "STOP", email="hot@example.test", name="Mira")
     opted_out = service.process_event(optout_event)
     assert opted_out.action is None
+    optout_replay = service.process_event(optout_event)
+    assert optout_replay.qualification_outcome == "DUPLICATE_EVENT"
+    assert optout_replay.action is None
     with workflow_db() as session:
         row = session.get(LeadRecord, str(first.lead_id))
         assert row.status == LeadStatus.OPTED_OUT.value and row.opted_out
+        assert row.qualification is not None and row.numeric_score == 10
         assert (
             session.query(OutboundAction)
             .filter_by(lead_id=str(first.lead_id), action_type="CALENDAR_BOOKING", status="SUCCESS")
+            .count()
+            == 1
+        )
+        assert (
+            session.query(ActivityRecord)
+            .filter_by(lead_id=str(first.lead_id), activity_type="OPT_OUT_REQUESTED")
             .count()
             == 1
         )
@@ -142,6 +152,52 @@ def test_hot_workflow_booking_replay_and_confirmation_failure_are_distinct(workf
             .count()
             == 1
         )
+
+
+def test_optout_cancels_failed_booking_confirmation_but_preserves_booking(workflow_db):
+    event_id = add_website_event(workflow_db, email="booked-optout@example.test", name="Mira")
+    actions = ActionOrchestrationService(workflow_db)
+    actions.retry_policy = RetryPolicy(
+        RetrySettings(max_attempts=1, initial_delay_seconds=0, max_delay_seconds=0),
+        sleep=lambda _delay: None,
+    )
+    service = workflow(workflow_db, valid_hot_qualification(), actions=actions)
+    first = service.process_event(event_id)
+    with workflow_db() as session:
+        invitation = (
+            session.query(OutboundAction).filter_by(action_type="MESSAGE_HOT_INVITATION").one()
+        )
+        offered_slot = datetime.fromisoformat(json.loads(invitation.message)["offered_slots"][0])
+
+    actions.messaging_failure_mode = True
+    booking = service.handle_slot_selection(first.lead_id, offered_slot, event_id)
+    assert booking.booking.status == ActionStatus.SUCCESS
+    assert booking.confirmation.status == ActionStatus.FAILED
+
+    optout_event = add_website_event(
+        workflow_db,
+        "Please don't message me again.",
+        email="booked-optout@example.test",
+        name="Mira",
+    )
+    optout = service.process_event(optout_event)
+    actions.messaging_failure_mode = False
+    retry = actions.retry_action(booking.confirmation.action_id)
+
+    assert optout.qualification_outcome == "OPT_OUT"
+    assert retry.outcome == "ERROR_ALREADY_RESOLVED"
+    with workflow_db() as session:
+        lead = session.get(LeadRecord, str(first.lead_id))
+        booking_action = (
+            session.query(OutboundAction)
+            .filter_by(lead_id=str(first.lead_id), action_type="CALENDAR_BOOKING")
+            .one()
+        )
+        confirmation_action = session.get(OutboundAction, str(booking.confirmation.action_id))
+        assert lead.status == LeadStatus.OPTED_OUT.value and lead.opted_out
+        assert booking_action.status == ActionStatus.SUCCESS.value
+        assert confirmation_action.status == ActionStatus.SKIPPED.value
+        assert lead.qualification is not None and lead.numeric_score == 10
 
 
 def test_workflow_delivers_clarification_once_and_warm_followup_once(workflow_db):

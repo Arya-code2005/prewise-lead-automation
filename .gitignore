@@ -1,5 +1,6 @@
 .env
 .venv/
+.venv-local/
 venv/
 __pycache__/
 *.py[cod]
@@ -11,6 +12,8 @@ __pycache__/
 .vscode/
 .pytest_cache/
 .ruff_cache/
+data/demo/
+handover/
 build/
 dist/
 *.egg-info/

@@ -1,0 +1,19 @@
+{
+  "transfer_cases": 18,
+  "copied_dependency_full_suite": {
+    "passed": 277,
+    "failed": 0,
+    "warnings": 1,
+    "seconds": 44.78
+  },
+  "fresh_install_full_suite": {
+    "passed": 277,
+    "failed": 0,
+    "warnings": 1,
+    "seconds": 43.98
+  },
+  "ruff": "passed",
+  "real_zip_smoke": "transfer_zip_smoke.json",
+  "real_default_target_modified": false,
+  "live_requests_made": 0
+}

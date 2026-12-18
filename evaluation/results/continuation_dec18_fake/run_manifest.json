@@ -1,0 +1,66 @@
+{
+  "run_id": "ac987037-eb94-45cf-a423-011522e0adc0",
+  "workflow_revision_sha256": "1021fe45782411f32890894024cef39e5d7b0e190f1ef76b8fa3beb0a23174ce",
+  "workflow_revision_files": [
+    "app/services/qualification_policy.py",
+    "app/services/qualification_workflow.py",
+    "app/services/lead_scoring.py",
+    "app/services/scoring_engine.py",
+    "app/services/routing.py",
+    "app/services/automation_workflow.py",
+    "app/services/safety_actions.py",
+    "app/services/action_orchestration.py"
+  ],
+  "request_ledger_path": "request_ledger.json",
+  "dataset_version": "1.0.0",
+  "dataset_sha256": "74e0d35ec3c49792140da6f7c577dcc52482efa7f3d6102115d8ee2bf67044d2",
+  "model": "fake",
+  "provider": "fake",
+  "prompt_hashes": {
+    "v1": "9d7c9aeecad328d7fee8f7664404db1d6fd88919fd251389e12a800cfa05d13d",
+    "v2": "9794eee8aa4541176d927c0cdf3bc4865416dd3828181f48748f957e063f49ba"
+  },
+  "prompt_configuration": {
+    "v1": "prompts\\qualification_v1.txt",
+    "v2": "prompts\\qualification_v2.txt"
+  },
+  "shared_rubric": "scoring_rubric_v1",
+  "retry_policy": {
+    "implementation": "app.services.retry_policy.RetryPolicy",
+    "max_total_attempts": 2
+  },
+  "model_settings": {
+    "temperature": "provider default, not exposed by adapter",
+    "max_output_tokens": 1024
+  },
+  "qualification_schema_sha256": "0147ecb2a7ba868bb61aef51f0b16198b758bf606d6b60eb2265425e486bf5f7",
+  "request_budget": 150,
+  "preflight_smoke_attempts_conservatively_counted": 0,
+  "preflight_smoke_result": "not run; zero attempts counted",
+  "planned_provider_turns_per_variant": 32,
+  "worst_case_total_provider_attempts": 128,
+  "max_total_attempts_per_extraction": 2,
+  "created_at_utc": "2026-12-18T04:39:05.692992+00:00",
+  "variants": {
+    "v1": {
+      "attempted_cases": 40,
+      "completed_cases": 40,
+      "incomplete_cases": 0,
+      "unattempted_cases": 0,
+      "requests_used": 0
+    },
+    "v2": {
+      "attempted_cases": 40,
+      "completed_cases": 40,
+      "incomplete_cases": 0,
+      "unattempted_cases": 0,
+      "requests_used": 0
+    }
+  },
+  "run_status": "COMPLETE",
+  "limit_requested": null,
+  "last_updated_utc": "2026-12-18T04:40:01.755108+00:00",
+  "requests_used_including_preflight": 52,
+  "remaining_request_budget": 98,
+  "stop_reason": null
+}

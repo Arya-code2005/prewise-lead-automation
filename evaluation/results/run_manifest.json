@@ -1,0 +1,75 @@
+{
+  "run_id": "af0c496e-15d5-48fe-bc81-ef2a52b1582a",
+  "dataset_version": "1.0.0",
+  "dataset_sha256": "74e0d35ec3c49792140da6f7c577dcc52482efa7f3d6102115d8ee2bf67044d2",
+  "model": "gemini-3.5-flash-lite",
+  "provider": "gemini",
+  "prompt_hashes": {
+    "v1": "9d7c9aeecad328d7fee8f7664404db1d6fd88919fd251389e12a800cfa05d13d",
+    "v2": "9794eee8aa4541176d927c0cdf3bc4865416dd3828181f48748f957e063f49ba"
+  },
+  "prompt_configuration": {
+    "v1": "prompts\\qualification_v1.txt",
+    "v2": "prompts\\qualification_v2.txt"
+  },
+  "shared_rubric": "scoring_rubric_v1",
+  "retry_policy": {
+    "implementation": "app.services.retry_policy.RetryPolicy",
+    "max_total_attempts": 2
+  },
+  "model_settings": {
+    "temperature": "provider default, not exposed by adapter",
+    "max_output_tokens": 1024
+  },
+  "qualification_schema_sha256": "0147ecb2a7ba868bb61aef51f0b16198b758bf606d6b60eb2265425e486bf5f7",
+  "request_budget": 150,
+  "preflight_smoke_attempts_conservatively_counted": 1,
+  "preflight_smoke_result": "network failure; conservatively reserved 3 attempts",
+  "planned_provider_turns_per_variant": 32,
+  "worst_case_total_provider_attempts": 129,
+  "max_total_attempts_per_extraction": 2,
+  "created_at_utc": "2026-12-17T22:54:10.219045+00:00",
+  "variants": {
+    "v1": {
+      "completed_cases": 17,
+      "requests_used": 19,
+      "attempted_cases": 18,
+      "incomplete_cases": 1,
+      "unattempted_cases": 22
+    },
+    "v2": {
+      "completed_cases": 2,
+      "requests_used": 2,
+      "attempted_cases": 2,
+      "incomplete_cases": 0,
+      "unattempted_cases": 38
+    }
+  },
+  "run_status": "PARTIAL",
+  "limit_requested": null,
+  "last_updated_utc": "2026-12-17T22:55:22.937655+00:00",
+  "requests_used_including_preflight": 22,
+  "remaining_request_budget": 128,
+  "stop_reason": "quota_or_rate_limit_after_bounded_retries",
+  "workflow_revision_sha256": "a235651cfdbc5df8db056acb5b86ab31f9004b103eea3893fffb40ce1f2738bf",
+  "workflow_revision_files": [
+    "app/services/qualification_policy.py",
+    "app/services/qualification_workflow.py",
+    "app/services/lead_scoring.py",
+    "app/services/scoring_engine.py",
+    "app/services/routing.py",
+    "app/services/automation_workflow.py",
+    "app/services/safety_actions.py",
+    "app/services/action_orchestration.py"
+  ],
+  "workflow_revision_basis": "Pre-Step-15B tracked workflow files from base checkpoint efb1e04",
+  "quota_failure_diagnosis": {
+    "available_failure_category": "rate_limit",
+    "adapter_mapping": "Gemini HTTP 429 maps to rate_limit",
+    "quota_subtype": "unknown/not persisted",
+    "numeric_quota_limit": "unavailable",
+    "quota_reset": "unavailable",
+    "retry_after_seconds": "unavailable/not persisted",
+    "additional_live_diagnostic_calls": 0
+  }
+}

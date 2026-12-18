@@ -1,0 +1,31 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "source": "https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite",
+  "verified_on": "2026-12-18",
+  "rate_effective_date": "not stated in retrieved section",
+  "currency": "USD",
+  "tier_assumption": "standard paid text-token equivalent",
+  "input_per_million": 0.3,
+  "output_per_million": 2.5,
+  "actual_account_tier": "not verified",
+  "actual_charge": "not verified",
+  "coverage": "Recorded input and candidate-output token component only. Thinking-token and billing detail were not retained by the adapter.",
+  "variants": {
+    "v1": {
+      "input_tokens": 3342,
+      "candidate_output_tokens": 4455,
+      "measured_token_component_usd": 0.0121401,
+      "per_completed_scenario_usd": 0.00086715,
+      "completed_scenario_denominator": 14,
+      "full_billable_cost": "unavailable"
+    },
+    "v2": {
+      "input_tokens": 4055,
+      "candidate_output_tokens": 4514,
+      "measured_token_component_usd": 0.0125015,
+      "per_completed_scenario_usd": 0.0009616538461538461,
+      "completed_scenario_denominator": 13,
+      "full_billable_cost": "unavailable"
+    }
+  }
+}

@@ -1,0 +1,160 @@
+ M .gitignore
+ M AGENTS.md
+ M README.md
+ M app/services/qualification_policy.py
+ M docs/agent_handoff.md
+ M docs/architecture.md
+ M docs/decisions.md
+ M docs/environment_setup.md
+ M docs/guardrails_and_privacy.md
+ M docs/known_issues.md
+ M docs/project_status.md
+ M docs/requirements_traceability.md
+ M tests/integration/test_automation_workflow.py
+ M tests/integration/test_guardrails_privacy.py
+?? .gitattributes
+?? AI_Engineer_Assignment_Lead_Automation_Candidate.docx
+?? "Prewise Digital AI Engineer Take-Home \342\200\224 Deadline-Aware Implementation Plan.pdf"
+?? Prewise_Digital_Sequential_Implementation_Plan.pdf
+?? Prewise_Project_Handoff_Dec18_2026.pdf
+?? Setup.ps1
+?? Start.ps1
+?? Update-LeadAutomation.ps1
+?? docs/ai_assistance_disclosure.md
+?? docs/beginner_setup.md
+?? docs/bug_status.md
+?? docs/demo_checklist.md
+?? docs/demo_guide.md
+?? docs/demo_script.md
+?? docs/evaluation_report.md
+?? docs/final_submission_checklist.md
+?? docs/interview_walkthrough.md
+?? docs/mini_prd.md
+?? docs/mini_prd.pdf
+?? docs/one_page_scoring_rubric.md
+?? docs/reflection.md
+?? docs/reflection.pdf
+?? docs/return_to_original_laptop.md
+?? docs/scoring_rubric.pdf
+?? docs/workflow_diagram.md
+?? evaluation/metrics.py
+?? evaluation/offline_dedup_audit.py
+?? evaluation/offline_optout_audit.py
+?? evaluation/reporting.py
+?? evaluation/results/case_comparison.csv
+?? evaluation/results/continuation_dec18_fake/case_comparison.csv
+?? evaluation/results/continuation_dec18_fake/evaluation_report.md
+?? evaluation/results/continuation_dec18_fake/paired_case_comparison.json
+?? evaluation/results/continuation_dec18_fake/paired_case_comparison.md
+?? evaluation/results/continuation_dec18_fake/prompt_comparison.json
+?? evaluation/results/continuation_dec18_fake/run_manifest.json
+?? evaluation/results/continuation_dec18_fake/v1_case_results.jsonl
+?? evaluation/results/continuation_dec18_fake/v1_metrics.json
+?? evaluation/results/continuation_dec18_fake/v2_case_results.jsonl
+?? evaluation/results/continuation_dec18_fake/v2_metrics.json
+?? evaluation/results/continuation_dec18_live/case_comparison.csv
+?? evaluation/results/continuation_dec18_live/cost_estimate.json
+?? evaluation/results/continuation_dec18_live/evaluation_report.md
+?? evaluation/results/continuation_dec18_live/paired_case_comparison.json
+?? evaluation/results/continuation_dec18_live/paired_case_comparison.md
+?? evaluation/results/continuation_dec18_live/prompt_comparison.json
+?? evaluation/results/continuation_dec18_live/run_manifest.json
+?? evaluation/results/continuation_dec18_live/v1_case_results.jsonl
+?? evaluation/results/continuation_dec18_live/v1_metrics.json
+?? evaluation/results/continuation_dec18_live/v2_case_results.jsonl
+?? evaluation/results/continuation_dec18_live/v2_metrics.json
+?? evaluation/results/continuation_dec18_offline/offline_dedup_audit.jsonl
+?? evaluation/results/continuation_dec18_offline/offline_dedup_audit_manifest.json
+?? evaluation/results/continuation_dec18_offline/optout_policy_1021fe457824_offline.jsonl
+?? evaluation/results/continuation_dec18_offline/optout_policy_1021fe457824_offline_manifest.json
+?? evaluation/results/offline_dedup_audit.jsonl
+?? evaluation/results/offline_dedup_audit_manifest.json
+?? evaluation/results/optout_policy_1021fe457824_offline.jsonl
+?? evaluation/results/optout_policy_1021fe457824_offline_manifest.json
+?? evaluation/results/optout_policy_corrected_offline.jsonl
+?? evaluation/results/optout_policy_corrected_offline_manifest.json
+?? evaluation/results/paired_case_comparison.json
+?? evaluation/results/paired_case_comparison.md
+?? evaluation/results/prompt_comparison.json
+?? evaluation/results/request_ledger.json
+?? evaluation/results/run_manifest.json
+?? evaluation/results/step15c_corrected_1021fe457824/case_comparison.csv
+?? evaluation/results/step15c_corrected_1021fe457824/paired_case_comparison.json
+?? evaluation/results/step15c_corrected_1021fe457824/paired_case_comparison.md
+?? evaluation/results/step15c_corrected_1021fe457824/prompt_comparison.json
+?? evaluation/results/step15c_corrected_1021fe457824/run_manifest.json
+?? evaluation/results/step15c_corrected_1021fe457824/v1_case_results.jsonl
+?? evaluation/results/step15c_corrected_1021fe457824/v1_metrics.json
+?? evaluation/results/step15c_corrected_1021fe457824/v2_metrics.json
+?? evaluation/results/v1_case_results.jsonl
+?? evaluation/results/v1_metrics.json
+?? evaluation/results/v2_case_results.jsonl
+?? evaluation/results/v2_metrics.json
+?? evaluation/runner.py
+?? prompts/README.md
+?? reports/CONTINUATION_INSPECTION.md
+?? reports/PAUSED_HANDOFF_DEC18.md
+?? reports/PROJECT_FINAL_REPORT.md
+?? reports/agent_handoff_before_continuation.md
+?? reports/changed_files.txt
+?? reports/continuation_baseline_hashes.json
+?? reports/project_status_before_continuation.md
+?? reports/requirements_traceability_before_continuation.md
+?? reports/step_13b/13B_FINAL_REPORT.md
+?? reports/step_15/15C_CONTINUATION_FINAL_REPORT.md
+?? reports/step_15/15_01_comparison_integrity.md
+?? reports/step_15/15_02_evaluation_runner.md
+?? reports/step_15/15_03_live_provider_verification.md
+?? reports/step_15/15_04_case_results.md
+?? reports/step_15/15_05_classification_metrics.md
+?? reports/step_15/15_06_extraction_routing_metrics.md
+?? reports/step_15/15_07_latency_tokens_cost.md
+?? reports/step_15/15_08_prompt_comparison.md
+?? reports/step_15/15_09_evaluation_artifacts.md
+?? reports/step_15/15_10_automated_testing.md
+?? reports/step_15/15_11_documentation.md
+?? reports/step_15/HISTORICAL_EVALUATION_REPORT.md
+?? reports/step_15/STEP_15_FINAL_REPORT.md
+?? reports/step_16/01_readme.md
+?? reports/step_16/02_workflow_diagram.md
+?? reports/step_16/03_prompt_pack.md
+?? reports/step_16/04_scoring_rubric.md
+?? reports/step_16/05_evaluation_report.md
+?? reports/step_16/06_mini_prd.md
+?? reports/step_16/07_reflection.md
+?? reports/step_16/08_traceability.md
+?? reports/step_16/STEP_16_FINAL_REPORT.md
+?? reports/step_16/document_page_checks.json
+?? reports/step_17/01_regression.md
+?? reports/step_17/02_end_to_end.md
+?? reports/step_17/03_api.md
+?? reports/step_17/04_security.md
+?? reports/step_17/05_reproducibility.md
+?? reports/step_17/06_demo.md
+?? reports/step_17/STEP_17_FINAL_REPORT.md
+?? reports/step_17/api_verification.json
+?? reports/step_17/clean_source_verification.json
+?? reports/step_17/demo_verification.json
+?? reports/step_17/fresh_environment_packages.txt
+?? reports/step_17/guided_setup_verification.json
+?? reports/step_17/newcomer_verification.json
+?? reports/step_17/security_and_integrity.json
+?? reports/step_17/verification_summary.json
+?? reports/step_18/01_assignment_checklist.md
+?? reports/step_18/02_repository.md
+?? reports/step_18/03_video.md
+?? reports/step_18/04_interview.md
+?? reports/step_18/05_submission.md
+?? reports/step_18/06_handoff.md
+?? reports/step_18/STEP_18_FINAL_REPORT.md
+?? reports/step_18/TRANSFER_UPDATER_REPORT.md
+?? reports/step_18/transfer_verification.json
+?? reports/step_18/transfer_zip_smoke.json
+?? scripts/demo.py
+?? scripts/package_handover.py
+?? scripts/verify_release.py
+?? tests/conftest.py
+?? tests/fixtures/demo_leads.json
+?? tests/integration/test_demo_cli.py
+?? tests/integration/test_transfer_updater.py
+?? tests/unit/test_evaluation_runner.py

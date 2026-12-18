@@ -1,0 +1,14 @@
+# Preserve bytes used by frozen evaluation hashes across laptop checkouts.
+prompts/qualification_*.txt text eol=lf
+schemas/qualification.schema.json text eol=crlf
+evaluation/datasets/* text eol=lf
+evaluation/results/** -text whitespace=cr-at-eol
+app/services/qualification_policy.py text eol=lf
+app/services/qualification_workflow.py text eol=lf
+app/services/lead_scoring.py text eol=lf
+app/services/scoring_engine.py text eol=lf
+app/services/scoring_rubric.py text eol=lf
+app/services/routing.py text eol=lf
+app/services/automation_workflow.py text eol=lf
+app/services/safety_actions.py text eol=lf
+app/services/action_orchestration.py text eol=lf

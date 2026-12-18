@@ -1,0 +1,19 @@
+{
+  "kind": "real_local_uvicorn_http_and_persistence",
+  "external_provider_calls": 0,
+  "startup": "passed",
+  "get_routes": {
+    "/": 200,
+    "/health": 200,
+    "/docs": 200,
+    "/openapi.json": 200
+  },
+  "website_capture": 202,
+  "instagram_capture": 202,
+  "repeated_external_event": 409,
+  "invalid_payload": 422,
+  "persisted_leads": 2,
+  "persisted_events": 2,
+  "outbound_actions_at_capture": 0,
+  "passed": true
+}

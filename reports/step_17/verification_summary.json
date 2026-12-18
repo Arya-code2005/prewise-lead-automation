@@ -1,0 +1,54 @@
+{
+  "python": "3.12.16",
+  "transferred_dependency_environment": {
+    "command": ".venv-local/Scripts/python.exe -m pytest -q",
+    "passed": 259,
+    "failed": 0,
+    "warnings": 1,
+    "duration_seconds": 54.77
+  },
+  "fresh_install_environment": {
+    "command": "data/demo/install_verification/Scripts/python.exe -m pytest -q",
+    "passed": 259,
+    "failed": 0,
+    "warnings": 1,
+    "duration_seconds": 56.23,
+    "pip_check": "passed"
+  },
+  "ruff": "passed",
+  "dataset_validation": {
+    "passed": true,
+    "cases": 40,
+    "sha256": "74e0d35ec3c49792140da6f7c577dcc52482efa7f3d6102115d8ee2bf67044d2"
+  },
+  "prompt_and_weight_integrity": "unchanged",
+  "schema_matches_pydantic": true,
+  "production_workflow_revision": "1021fe45782411f32890894024cef39e5d7b0e190f1ef76b8fa3beb0a23174ce",
+  "api_evidence": "api_verification.json",
+  "clean_source_evidence": "clean_source_verification.json",
+  "guided_setup_evidence": "guided_setup_verification.json",
+  "security_evidence": "security_and_integrity.json",
+  "live_calls_during_final_qa": 0,
+  "limits": [
+    "Windows/Python 3.12 only in this verification",
+    "One existing TestClient warning",
+    "Live evaluation remains partial",
+    "External publication and submission remain manual"
+  ],
+  "git_diff_whitespace_check": "passed",
+  "line_ending_preservation": "Scoped eol rules match existing bytes, with raw result artifacts preserved.",
+  "extracted_handover_verification": {
+    "source_bundle": "PrewiseLeadAutomation.zip",
+    "external_provider_calls": 0,
+    "fresh_guided_setup": "passed",
+    "tests_passed": 259,
+    "tests_failed": 0,
+    "ruff": "passed",
+    "guided_demo": "passed",
+    "private_environment_included": false,
+    "copied_virtual_environment_used": false,
+    "passed": true,
+    "matching_runtime_and_test_files": 155,
+    "runtime_source_match_verified": true
+  }
+}

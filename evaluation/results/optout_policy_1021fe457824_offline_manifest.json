@@ -1,0 +1,19 @@
+{
+  "evaluation_mode": "offline_deterministic_safety_only",
+  "dataset_sha256": "74e0d35ec3c49792140da6f7c577dcc52482efa7f3d6102115d8ee2bf67044d2",
+  "workflow_revision_sha256": "1021fe45782411f32890894024cef39e5d7b0e190f1ef76b8fa3beb0a23174ce",
+  "case_ids_selected_by_opt_out_text_detection": [
+    "WARM-07",
+    "COLD-06"
+  ],
+  "prompt_variants_checked": [
+    "v1",
+    "v2"
+  ],
+  "paired_rows": 4,
+  "provider_calls": 0,
+  "llm_extraction_calls": 0,
+  "result_file": "optout_policy_1021fe457824_offline.jsonl",
+  "workflow_revision_tag": "1021fe457824",
+  "results_are_merged_with_live_evaluation": false
+}

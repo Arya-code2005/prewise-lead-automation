@@ -1,22 +1,25 @@
 import json
-from uuid import UUID
+from datetime import datetime, timezone
+from uuid import UUID, uuid4
 
 import pytest
 from pydantic import ValidationError
 from sqlalchemy import text
 
 from app.adapters.llm.clients import FakeLLMClient
-from app.domain.enums import LeadStatus
-from app.domain.models import Contact, Qualification
+from app.domain.enums import LeadSource, LeadStatus
+from app.domain.models import Contact, NormalizedLead, Qualification
 from app.repositories.database import (
     build_engine,
     create_session_factory,
     initialize_database,
     session_scope,
 )
+from app.repositories.lead_repository import SqlAlchemyLeadRepository
 from app.repositories.models import (
     AuditLog,
     ErrorQueueRecord,
+    LeadIdentity,
     LeadRecord,
     OutboundAction,
     WebhookEvent,
@@ -139,9 +142,28 @@ def test_injection_in_website_service_field_is_untrusted_and_legitimate_text_is_
 
 
 @pytest.mark.parametrize("source", ["WEBSITE", "INSTAGRAM"])
-def test_channel_optout_stops_before_provider_or_outbound(db, source):
+@pytest.mark.parametrize(
+    "message",
+    [
+        "STOP",
+        "We may need a campaign next month. STOP",
+        "Please do not message me again.",
+        "Please don't message me anymore.",
+        "No more messages, please.",
+        "Stop contacting me.",
+        "Please remove me from your email list.",
+        "Unsubscribe me from future texts.",
+        "Do not follow up.",
+        "I don't want any further messages!",
+        "No more calls or messages, please.",
+        "DON’T CONTACT ME ANYMORE!!!",
+        "mujhe   message mat karna.",
+        "Dobara contact mat karna!",
+    ],
+)
+def test_channel_optout_stops_before_provider_or_outbound(db, source, message):
     event_id = (
-        add_website_event(db, "STOP") if source == "WEBSITE" else add_instagram_event(db, "STOP")
+        add_website_event(db, message) if source == "WEBSITE" else add_instagram_event(db, message)
     )
     client = SpyFakeLLMClient(complete())
     result = QualificationWorkflowService(db, QualificationExtractionService(client)).process_event(
@@ -153,6 +175,106 @@ def test_channel_optout_stops_before_provider_or_outbound(db, source):
         lead = session.get(LeadRecord, str(result.lead_id))
         assert lead.status == LeadStatus.OPTED_OUT.value and lead.opted_out
         assert session.query(OutboundAction).filter_by(lead_id=lead.id).count() == 0
+
+
+def test_textual_optout_cancels_pending_followup_and_prevents_retry(db):
+    lead = NormalizedLead(
+        lead_id=uuid4(),
+        source=LeadSource.WEBSITE,
+        received_at=datetime.now(timezone.utc),
+        message="Prior synthetic inquiry",
+        contact=Contact(name="Riley Example", email="riley-optout@example.test"),
+    )
+    action_id = uuid4()
+    with session_scope(db) as session:
+        SqlAlchemyLeadRepository(session).create(lead)
+        session.add(
+            LeadIdentity(
+                lead_id=str(lead.lead_id),
+                identity_type="email",
+                namespace="global",
+                normalized_value="riley-optout@example.test",
+            )
+        )
+        row = session.get(LeadRecord, str(lead.lead_id))
+        row.status = LeadStatus.SCORED.value
+        row.classification = "WARM"
+        row.numeric_score = 5
+        row.confidence = 0.9
+        row.score_signals = []
+        row.rubric_version = "v1"
+        session.add(
+            OutboundAction(
+                id=str(action_id),
+                lead_id=str(lead.lead_id),
+                action_type="MESSAGE_WARM_FOLLOWUP",
+                status="FAILED",
+                idempotency_key=f"pending-optout:{lead.lead_id}",
+                message=json.dumps(
+                    {
+                        "content": "Synthetic follow-up",
+                        "recipient": "email:riley-optout@example.test",
+                    }
+                ),
+                error="temporary network failure",
+                attempt_count=1,
+                created_at=datetime.now(timezone.utc),
+            )
+        )
+        session.add(
+            ErrorQueueRecord(
+                action_id=str(action_id),
+                operation_type="outbound_message",
+                error_code="temporary_network_failure",
+                description="Synthetic pending retry",
+                attempt_count=1,
+                max_attempts=3,
+                failure_status="PENDING",
+            )
+        )
+
+    event_id = add_website_event(
+        db,
+        "Please do not message me again.",
+        email="riley-optout@example.test",
+    )
+    client = SpyFakeLLMClient(complete())
+    result = QualificationWorkflowService(db, QualificationExtractionService(client)).process_event(
+        event_id
+    )
+    retry = ActionOrchestrationService(db).retry_action(action_id)
+
+    assert result.outcome == "OPT_OUT"
+    assert client.calls == 0
+    assert retry.outcome == "ERROR_ALREADY_RESOLVED"
+    with db() as session:
+        opted_out_lead = session.get(LeadRecord, str(lead.lead_id))
+        action = session.get(OutboundAction, str(action_id))
+        assert opted_out_lead.opted_out and opted_out_lead.status == LeadStatus.OPTED_OUT.value
+        assert action.status == "SKIPPED"
+        assert session.query(OutboundAction).filter_by(lead_id=str(lead.lead_id)).count() == 1
+        safety_log = (
+            session.query(AuditLog)
+            .filter_by(operation="safety_decision", correlation_ref=str(event_id))
+            .one()
+        )
+        assert safety_log.decision == "OPT_OUT"
+        assert safety_log.metadata_json["safety_signal"] == "opt_out"
+        assert safety_log.masked_input["contact"]["email"] == "[REDACTED_PII]"
+        assert "riley-optout@example.test" not in json.dumps(safety_log.masked_input)
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "I don't have a budget right now.",
+        "I do not have any budget at the moment.",
+        "We don't have a timeline yet.",
+        "I don't want to call today; please email the proposal.",
+    ],
+)
+def test_ordinary_negative_statements_are_not_opt_out(message):
+    assert detect_safety_issue(message) is None
 
 
 def test_extra_model_fields_are_rejected_and_unsafe_template_facts_are_omitted():

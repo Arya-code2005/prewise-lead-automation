@@ -16,6 +16,23 @@ _QUESTION_TEMPLATES = {
 }
 
 _UNKNOWN_TEXT = {"unknown", "not sure", "unsure", "n/a", "none", "prefer not to say"}
+_OPT_OUT_PATTERNS = (
+    r"\b(?:unsubscribe|opt\s*out)\b",
+    r"\b(?:do not|don't|dont)\s+(?:contact|message|email|text|call)\s+me"
+    r"(?:\s+(?:again|anymore|any\s+more|further))?\b",
+    r"\bstop\s+(?:contacting|messaging|texting|calling|emailing|sending\s+(?:me\s+)?"
+    r"(?:messages|texts|emails))\b",
+    r"\bdo not\s+follow[\s-]?up\b|\bdon't\s+follow[\s-]?up\b|\bdont\s+follow[\s-]?up\b",
+    r"\b(?:i\s+)?(?:do not|don't|dont)\s+want\s+(?:any\s+)?(?:further|more)\s+"
+    r"(?:messages?|texts?|emails?|calls?|contact|communication)\b",
+    r"\bno\s+more\s+(?:calls?|messages?|texts?|emails?|contact)\b",
+    r"\bremove\s+me\s+from\s+(?:your\s+)?(?:contact|mailing|email|text)\s+list\b",
+    r"(?:^|\s)stop\s*[.!?,]*\s*$",
+    r"\bmujhe\s+(?:(?:dobara|phir)\s+)?(?:message|messages|msg|call|contact)\s+mat\s+"
+    r"(?:karna|karo)\b",
+    r"\bdobara\s+(?:message|messages|msg|call|contact)\s+mat\s+(?:karna|karo)\b",
+    r"取消订阅|停止联系|停止发送消息|请勿联系|不再联系|不要再联系",
+)
 
 
 @dataclass(frozen=True)
@@ -64,13 +81,10 @@ def detect_safety_issue(
     additional_untrusted_text: tuple[str, ...] = (),
 ) -> str | None:
     """Return a deterministic opt-out or review reason before normal workflow."""
-    text = message.casefold()
+    text = message.casefold().replace("’", "'").replace("‘", "'")
     if _matches(
         text,
-        r"\b(unsubscribe|opt\s*out|stop (?:contacting|messaging|texting)|do not contact|"
-        r"don't contact|remove me|no more messages)\b",
-        r"^\s*stop\s*[.!]*\s*$",
-        r"取消订阅|停止联系|停止发送消息|请勿联系|不再联系|不要再联系",
+        *_OPT_OUT_PATTERNS,
     ) or (qualification is not None and qualification.opt_out_requested):
         return "opt_out"
     untrusted_text = "\n".join((message, *additional_untrusted_text)).casefold()

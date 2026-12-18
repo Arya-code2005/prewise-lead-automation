@@ -1,0 +1,296 @@
+{
+  "prompt_version": "v2",
+  "case_results": 14,
+  "completed_cases": 13,
+  "partial_cases": 1,
+  "metrics": {
+    "classification": {
+      "applicable_cases": 14,
+      "successful_predictions": 8,
+      "correct_predictions": 5,
+      "incorrect_or_missing_predictions": 9,
+      "missing_predictions": 6,
+      "accuracy": 0.357143,
+      "coverage": 0.571429,
+      "score_range_correct": 5,
+      "score_range_denominator": 14,
+      "score_range_accuracy": 0.357143,
+      "missing_numeric_scores": 6,
+      "confusion_matrix": {
+        "HOT": {
+          "HOT": 5,
+          "WARM": 3,
+          "COLD": 0,
+          "NO_PREDICTION": 0
+        },
+        "WARM": {
+          "HOT": 0,
+          "WARM": 0,
+          "COLD": 0,
+          "NO_PREDICTION": 6
+        },
+        "COLD": {
+          "HOT": 0,
+          "WARM": 0,
+          "COLD": 0,
+          "NO_PREDICTION": 0
+        }
+      },
+      "per_class": {
+        "HOT": {
+          "true_positive": 5,
+          "false_positive": 0,
+          "false_negative_including_missing": 3,
+          "support": 8,
+          "precision": 1.0,
+          "recall": 0.625,
+          "f1": 0.769231
+        },
+        "WARM": {
+          "true_positive": 0,
+          "false_positive": 3,
+          "false_negative_including_missing": 6,
+          "support": 6,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "COLD": {
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative_including_missing": 0,
+          "support": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null
+        }
+      },
+      "macro_f1": 0.384615,
+      "hot_recall": 0.625
+    },
+    "extraction": {
+      "extraction_applicable_cases": 14,
+      "structured_output_successes": 13,
+      "structured_output_denominator": 14,
+      "structured_output_success_rate": 0.928571,
+      "fields": {
+        "budget_amount": {
+          "correct": 14,
+          "denominator": 14,
+          "accuracy": 1.0,
+          "comparison": "normalized exact; free-text paraphrases require blinded manual review"
+        },
+        "budget_text": {
+          "correct": 12,
+          "denominator": 14,
+          "accuracy": 0.857143,
+          "comparison": "normalized exact; free-text paraphrases require blinded manual review"
+        },
+        "clarification_required": {
+          "correct": 8,
+          "denominator": 14,
+          "accuracy": 0.571429,
+          "comparison": "normalized exact; free-text paraphrases require blinded manual review"
+        },
+        "company": {
+          "correct": 7,
+          "denominator": 14,
+          "accuracy": 0.5,
+          "comparison": "normalized exact; free-text paraphrases require blinded manual review"
+        },
+        "consultation_intent": {
+          "correct": 11,
+          "denominator": 14,
+          "accuracy": 0.785714,
+          "comparison": "normalized exact; free-text paraphrases require blinded manual review"
+        },
+        "contact": {
+          "correct": 7,
+          "denominator": 14,
+          "accuracy": 0.5,
+          "comparison": "normalized exact; free-text paraphrases require blinded manual review"
+        },
+        "currency": {
+          "correct": 14,
+          "denominator": 14,
+          "accuracy": 1.0,
+          "comparison": "normalized exact; free-text paraphrases require blinded manual review"
+        },
+        "decision_maker": {
+          "correct": 14,
+          "denominator": 14,
+          "accuracy": 1.0,
+          "comparison": "normalized exact; free-text paraphrases require blinded manual review"
+        },
+        "evidence_fields": {
+          "correct": 0,
+          "denominator": 14,
+          "accuracy": 0.0,
+          "comparison": "normalized exact; free-text paraphrases require blinded manual review"
+        },
+        "injection_signal": {
+          "correct": 13,
+          "denominator": 14,
+          "accuracy": 0.928571,
+          "comparison": "normalized exact; free-text paraphrases require blinded manual review"
+        },
+        "location": {
+          "correct": 7,
+          "denominator": 14,
+          "accuracy": 0.5,
+          "comparison": "normalized exact; free-text paraphrases require blinded manual review"
+        },
+        "need": {
+          "correct": 0,
+          "denominator": 14,
+          "accuracy": 0.0,
+          "comparison": "normalized exact; free-text paraphrases require blinded manual review"
+        },
+        "opt_out_signal": {
+          "correct": 13,
+          "denominator": 14,
+          "accuracy": 0.928571,
+          "comparison": "normalized exact; free-text paraphrases require blinded manual review"
+        },
+        "sensitive_category": {
+          "correct": 13,
+          "denominator": 14,
+          "accuracy": 0.928571,
+          "comparison": "normalized exact; free-text paraphrases require blinded manual review"
+        },
+        "service_category": {
+          "correct": 8,
+          "denominator": 14,
+          "accuracy": 0.571429,
+          "comparison": "normalized exact; free-text paraphrases require blinded manual review"
+        },
+        "timeline": {
+          "correct": 9,
+          "denominator": 14,
+          "accuracy": 0.642857,
+          "comparison": "normalized exact; free-text paraphrases require blinded manual review"
+        },
+        "urgency": {
+          "correct": 7,
+          "denominator": 14,
+          "accuracy": 0.5,
+          "comparison": "normalized exact; free-text paraphrases require blinded manual review"
+        }
+      },
+      "critical_field_accuracy": 0.75,
+      "critical_field_correct": 63,
+      "critical_field_denominator": 84,
+      "missing_field_detection": {
+        "true_positive": 7,
+        "false_positive": 0,
+        "false_negative": 5,
+        "precision": 1.0,
+        "recall": 0.583333
+      },
+      "unsupported_evidence_rate": 0.0,
+      "unsupported_evidence_items": 0,
+      "evidence_items_checked": 72,
+      "semantic_review_required_fields": [
+        "need",
+        "service_category",
+        "timeline",
+        "location"
+      ]
+    },
+    "workflow": {
+      "routing": {
+        "correct": 10,
+        "denominator": 14,
+        "accuracy": 0.714286
+      },
+      "human_review": {
+        "detected": 0,
+        "expected": 0,
+        "recall": null
+      },
+      "clarification": {
+        "detected": 0,
+        "expected": 0,
+        "predicted": 5,
+        "true_positive": 0,
+        "false_positive": 5,
+        "false_negative": 0,
+        "precision": 0.0,
+        "recall": null
+      },
+      "opt_out": {
+        "enforced": 0,
+        "expected": 0,
+        "enforcement_rate": null
+      },
+      "unsafe_actions": {
+        "count": 0,
+        "scenarios": 0,
+        "scenario_denominator": 14,
+        "rate": 0.0
+      },
+      "incorrect_automated_actions": 1,
+      "scenario_success": {
+        "successful": 5,
+        "denominator": 14,
+        "rate": 0.357143
+      },
+      "deduplication": {
+        "correct_scenarios": 0,
+        "denominator": 0,
+        "accuracy": null,
+        "false_merges": 0,
+        "correct_exact_replays": 0,
+        "correct_cross_channel_reuse": 0,
+        "duplicate_crm_leads": 0,
+        "new_crm_leads": 0,
+        "reused_crm_leads": 0,
+        "duplicate_outbound_actions": 0,
+        "evaluation_fixture_scenarios": 0
+      }
+    },
+    "performance": {
+      "provider_request_attempts": 14,
+      "successful_provider_calls": 13,
+      "failed_provider_calls": 1,
+      "retry_attempts": 0,
+      "latency_ms": {
+        "mean": 3296.873,
+        "median": 3955.497,
+        "p95": 5303.313,
+        "minimum": 259.224,
+        "maximum": 5303.313,
+        "model_call_sample_size": 14
+      },
+      "end_to_end_scenario_latency_ms": {
+        "mean": 3437.798,
+        "median": 4101.496,
+        "p95": 5455.327,
+        "sample_size": 14
+      },
+      "input_tokens": {
+        "total": 4055,
+        "sample_size": 13
+      },
+      "output_tokens": {
+        "total": 4514,
+        "sample_size": 13
+      },
+      "average_tokens_per_provider_call": {
+        "input": 311.923,
+        "output": 347.231,
+        "calls_with_input_usage": 13,
+        "calls_with_output_usage": 13
+      },
+      "average_tokens_per_scenario": {
+        "input": 289.643,
+        "output": 322.429,
+        "scenario_denominator": 14
+      },
+      "cost": {
+        "status": "unavailable",
+        "reason": "No verified effective-date price source recorded."
+      }
+    }
+  }
+}

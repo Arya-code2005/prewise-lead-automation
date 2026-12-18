@@ -8,6 +8,8 @@ from app.capture.resolution import IdentityResolutionService
 from app.capture.schemas import InstagramPayload, WebsitePayload
 from app.capture.service import CaptureService
 from app.config import load_project_env
+from app.demo_ui import initialize_demo_database
+from app.demo_ui import router as demo_router
 from app.repositories.database import build_engine, create_session_factory, initialize_database
 from app.repositories.supporting import WebhookEventRepository
 
@@ -24,10 +26,12 @@ SessionFactory = create_session_factory(engine)
 @asynccontextmanager
 async def lifespan(_app):
     initialize_database(engine)
+    initialize_demo_database()
     yield
 
 
 app = FastAPI(title="Prewise Lead Automation", lifespan=lifespan)
+app.include_router(demo_router)
 
 
 def get_session():

@@ -1,0 +1,2 @@
+prompt_version,case_id,primary_category,source,case_type,completed,expected_class,actual_class,expected_score_min,expected_score_max,actual_score,confidence,expected_route,actual_route,expected_human_review,actual_human_review,expected_clarification,actual_clarification,expected_opt_out,actual_opt_out_enforced,structured_output_success,provider_request_count,evaluation_verdict,scenario_success
+v1,HOT-01,HOT,WEBSITE,independent,False,HOT,,9,9,,,BOOK_CONSULTATION,HUMAN_REVIEW,False,True,False,False,False,False,False,1,FAIL,False

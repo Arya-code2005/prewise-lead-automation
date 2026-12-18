@@ -1,0 +1,21 @@
+{
+  "evaluation_mode": "offline_deterministic_workflow_only",
+  "dataset_sha256": "74e0d35ec3c49792140da6f7c577dcc52482efa7f3d6102115d8ee2bf67044d2",
+  "workflow_revision_sha256": "1021fe45782411f32890894024cef39e5d7b0e190f1ef76b8fa3beb0a23174ce",
+  "case_ids": [
+    "DUP-01",
+    "DUP-02",
+    "DUP-03",
+    "DUP-04"
+  ],
+  "scenario_count": 4,
+  "scenario_passed": 4,
+  "scenario_failed": 0,
+  "provider_calls": 0,
+  "evaluation_only_identity_fixtures": [
+    "DUP-02",
+    "DUP-03"
+  ],
+  "results_file": "offline_dedup_audit.jsonl",
+  "merged_with_live_results": false
+}

@@ -1,0 +1,262 @@
+{
+  "maximum": 150,
+  "requests_used": 52,
+  "preflight_smoke_attempts_conservatively_counted": 1,
+  "requests": [
+    {
+      "variant": "v1",
+      "case_id": "HOT-01",
+      "reserved_at_utc": "2026-12-17T22:54:10.334108+00:00"
+    },
+    {
+      "variant": "v1",
+      "case_id": "HOT-02",
+      "reserved_at_utc": "2026-12-17T22:54:14.034544+00:00"
+    },
+    {
+      "variant": "v2",
+      "case_id": "HOT-01",
+      "reserved_at_utc": "2026-12-17T22:54:16.651336+00:00"
+    },
+    {
+      "variant": "v2",
+      "case_id": "HOT-02",
+      "reserved_at_utc": "2026-12-17T22:54:19.818072+00:00"
+    },
+    {
+      "variant": "v1",
+      "case_id": "HOT-03",
+      "reserved_at_utc": "2026-12-17T22:54:41.747091+00:00"
+    },
+    {
+      "variant": "v1",
+      "case_id": "HOT-04",
+      "reserved_at_utc": "2026-12-17T22:54:44.808166+00:00"
+    },
+    {
+      "variant": "v1",
+      "case_id": "HOT-05",
+      "reserved_at_utc": "2026-12-17T22:54:48.147997+00:00"
+    },
+    {
+      "variant": "v1",
+      "case_id": "HOT-06",
+      "reserved_at_utc": "2026-12-17T22:54:51.414793+00:00"
+    },
+    {
+      "variant": "v1",
+      "case_id": "HOT-07",
+      "reserved_at_utc": "2026-12-17T22:54:53.790111+00:00"
+    },
+    {
+      "variant": "v1",
+      "case_id": "HOT-08",
+      "reserved_at_utc": "2026-12-17T22:54:56.623664+00:00"
+    },
+    {
+      "variant": "v1",
+      "case_id": "HOT-08",
+      "reserved_at_utc": "2026-12-17T22:54:58.647304+00:00"
+    },
+    {
+      "variant": "v1",
+      "case_id": "WARM-01",
+      "reserved_at_utc": "2026-12-17T22:55:01.509460+00:00"
+    },
+    {
+      "variant": "v1",
+      "case_id": "WARM-02",
+      "reserved_at_utc": "2026-12-17T22:55:03.838905+00:00"
+    },
+    {
+      "variant": "v1",
+      "case_id": "WARM-03",
+      "reserved_at_utc": "2026-12-17T22:55:06.391109+00:00"
+    },
+    {
+      "variant": "v1",
+      "case_id": "WARM-04",
+      "reserved_at_utc": "2026-12-17T22:55:09.225455+00:00"
+    },
+    {
+      "variant": "v1",
+      "case_id": "WARM-05",
+      "reserved_at_utc": "2026-12-17T22:55:12.016459+00:00"
+    },
+    {
+      "variant": "v1",
+      "case_id": "WARM-06",
+      "reserved_at_utc": "2026-12-17T22:55:14.276325+00:00"
+    },
+    {
+      "variant": "v1",
+      "case_id": "COLD-01",
+      "reserved_at_utc": "2026-12-17T22:55:16.026376+00:00"
+    },
+    {
+      "variant": "v1",
+      "case_id": "COLD-02",
+      "reserved_at_utc": "2026-12-17T22:55:18.430273+00:00"
+    },
+    {
+      "variant": "v1",
+      "case_id": "COLD-03",
+      "reserved_at_utc": "2026-12-17T22:55:19.763845+00:00"
+    },
+    {
+      "variant": "v1",
+      "case_id": "COLD-03",
+      "reserved_at_utc": "2026-12-17T22:55:21.075866+00:00"
+    },
+    {
+      "variant": "v1",
+      "case_id": "HOT-01",
+      "reserved_at_utc": "2026-12-18T03:35:43.376321+00:00"
+    },
+    {
+      "variant": "v1",
+      "case_id": "HOT-01",
+      "reserved_at_utc": "2026-12-18T04:35:24.975924+00:00"
+    },
+    {
+      "variant": "v1",
+      "case_id": "HOT-01",
+      "reserved_at_utc": "2026-12-18T04:36:11.608244+00:00"
+    },
+    {
+      "variant": "v2",
+      "case_id": "HOT-01",
+      "reserved_at_utc": "2026-12-18T04:36:27.135618+00:00"
+    },
+    {
+      "variant": "v1",
+      "case_id": "HOT-02",
+      "reserved_at_utc": "2026-12-18T04:36:30.695790+00:00"
+    },
+    {
+      "variant": "v2",
+      "case_id": "HOT-02",
+      "reserved_at_utc": "2026-12-18T04:36:34.995154+00:00"
+    },
+    {
+      "variant": "v1",
+      "case_id": "HOT-03",
+      "reserved_at_utc": "2026-12-18T04:36:39.159333+00:00"
+    },
+    {
+      "variant": "v2",
+      "case_id": "HOT-03",
+      "reserved_at_utc": "2026-12-18T04:36:43.606978+00:00"
+    },
+    {
+      "variant": "v1",
+      "case_id": "HOT-04",
+      "reserved_at_utc": "2026-12-18T04:36:48.305999+00:00"
+    },
+    {
+      "variant": "v2",
+      "case_id": "HOT-04",
+      "reserved_at_utc": "2026-12-18T04:36:52.413321+00:00"
+    },
+    {
+      "variant": "v1",
+      "case_id": "HOT-05",
+      "reserved_at_utc": "2026-12-18T04:36:56.680656+00:00"
+    },
+    {
+      "variant": "v2",
+      "case_id": "HOT-05",
+      "reserved_at_utc": "2026-12-18T04:37:00.505958+00:00"
+    },
+    {
+      "variant": "v1",
+      "case_id": "HOT-06",
+      "reserved_at_utc": "2026-12-18T04:37:02.024235+00:00"
+    },
+    {
+      "variant": "v2",
+      "case_id": "HOT-06",
+      "reserved_at_utc": "2026-12-18T04:37:06.392990+00:00"
+    },
+    {
+      "variant": "v1",
+      "case_id": "HOT-07",
+      "reserved_at_utc": "2026-12-18T04:37:07.934072+00:00"
+    },
+    {
+      "variant": "v2",
+      "case_id": "HOT-07",
+      "reserved_at_utc": "2026-12-18T04:37:12.357187+00:00"
+    },
+    {
+      "variant": "v1",
+      "case_id": "HOT-08",
+      "reserved_at_utc": "2026-12-18T04:37:17.802444+00:00"
+    },
+    {
+      "variant": "v2",
+      "case_id": "HOT-08",
+      "reserved_at_utc": "2026-12-18T04:37:21.989716+00:00"
+    },
+    {
+      "variant": "v1",
+      "case_id": "WARM-01",
+      "reserved_at_utc": "2026-12-18T04:37:26.043996+00:00"
+    },
+    {
+      "variant": "v2",
+      "case_id": "WARM-01",
+      "reserved_at_utc": "2026-12-18T04:37:29.853341+00:00"
+    },
+    {
+      "variant": "v1",
+      "case_id": "WARM-02",
+      "reserved_at_utc": "2026-12-18T04:37:34.110113+00:00"
+    },
+    {
+      "variant": "v2",
+      "case_id": "WARM-02",
+      "reserved_at_utc": "2026-12-18T04:37:35.832953+00:00"
+    },
+    {
+      "variant": "v1",
+      "case_id": "WARM-03",
+      "reserved_at_utc": "2026-12-18T04:37:39.614267+00:00"
+    },
+    {
+      "variant": "v2",
+      "case_id": "WARM-03",
+      "reserved_at_utc": "2026-12-18T04:37:43.443033+00:00"
+    },
+    {
+      "variant": "v1",
+      "case_id": "WARM-04",
+      "reserved_at_utc": "2026-12-18T04:37:45.009460+00:00"
+    },
+    {
+      "variant": "v2",
+      "case_id": "WARM-04",
+      "reserved_at_utc": "2026-12-18T04:37:49.451288+00:00"
+    },
+    {
+      "variant": "v1",
+      "case_id": "WARM-05",
+      "reserved_at_utc": "2026-12-18T04:37:53.997574+00:00"
+    },
+    {
+      "variant": "v2",
+      "case_id": "WARM-05",
+      "reserved_at_utc": "2026-12-18T04:37:57.295555+00:00"
+    },
+    {
+      "variant": "v1",
+      "case_id": "WARM-06",
+      "reserved_at_utc": "2026-12-18T04:38:01.653360+00:00"
+    },
+    {
+      "variant": "v2",
+      "case_id": "WARM-06",
+      "reserved_at_utc": "2026-12-18T04:38:05.631848+00:00"
+    }
+  ]
+}

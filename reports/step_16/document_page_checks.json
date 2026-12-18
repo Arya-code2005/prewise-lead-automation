@@ -1,0 +1,20 @@
+{
+  "docs/scoring_rubric.pdf": {
+    "pages": 1,
+    "source": "docs/one_page_scoring_rubric.md",
+    "words": 361,
+    "rendered_and_visually_checked": true
+  },
+  "docs/mini_prd.pdf": {
+    "pages": 2,
+    "source": "docs/mini_prd.md",
+    "words": 666,
+    "rendered_and_visually_checked": true
+  },
+  "docs/reflection.pdf": {
+    "pages": 1,
+    "source": "docs/reflection.md",
+    "words": 245,
+    "rendered_and_visually_checked": true
+  }
+}

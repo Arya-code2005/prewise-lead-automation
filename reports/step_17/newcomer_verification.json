@@ -1,0 +1,14 @@
+{
+  "source_bundle": "PrewiseLeadAutomation.zip",
+  "external_provider_calls": 0,
+  "fresh_guided_setup": "passed",
+  "tests_passed": 259,
+  "tests_failed": 0,
+  "ruff": "passed",
+  "guided_demo": "passed",
+  "private_environment_included": false,
+  "copied_virtual_environment_used": false,
+  "passed": true,
+  "matching_runtime_and_test_files": 155,
+  "runtime_source_match_verified": true
+}

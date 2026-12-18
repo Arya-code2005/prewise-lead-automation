@@ -1,0 +1,36 @@
+{
+  "credential_scan": {
+    "candidate_text_files": 368,
+    "findings": [],
+    "history_findings": [],
+    "configured_key_value_emitted": false,
+    "limits": "Exact configured key and provider patterns. No exhaustive secret proof."
+  },
+  "privacy_review": {
+    "email_domains_for_review": [
+      "Example.TEST",
+      "Example.test",
+      "example.com",
+      "example.test"
+    ],
+    "limits": "Fixture provenance also requires review. Patterns cannot prove anonymization."
+  },
+  "ignored_paths": [
+    ".env",
+    ".venv/pyvenv.cfg",
+    ".venv-local/pyvenv.cfg",
+    "data/demo/check.sqlite3",
+    "check.tmp"
+  ],
+  "tracked_private_paths": [],
+  "broken_markdown_links": [],
+  "preservation": {
+    "checked_files": 27,
+    "changed_original_artifacts": [],
+    "ledger_change_expected": true,
+    "requests_used": 52,
+    "remaining_requests": 98
+  },
+  "publication_blocking_findings": false,
+  "checks_passed": true
+}
