@@ -13,7 +13,7 @@ These configurable engineering assumptions support a services inquiry workflow. 
 
 **HOT** has 7–10 points, an actionable need worth 3, a near-term timeline worth 2 with supporting timeline evidence, and either an explicit budget worth 2 or confirmed authority. A high raw total missing a HOT gate becomes WARM. **WARM** has 4–6 points or a high total that misses a HOT gate. **COLD** has 0–3 points. Classification and action eligibility are persisted separately.
 
-Confidence is `clamp(0.35 + 0.35 × populated coverage + 0.30 × evidence coverage − penalties, 0, 1)`. Coverage spans need, budget, timeline, authority, business context and consultation intent. Uncertainty deducts 0.10 per flag, capped at 0.30. Detected contradictions deduct 0.20. Confidence at or below 0.65 requires human review. This is an evidence-quality heuristic.
+Confidence is `clamp(0.35 + 0.35 * populated coverage + 0.30 * evidence coverage - penalties, 0, 1)`. Coverage spans need, budget, timeline, authority, business context and consultation intent. Uncertainty deducts 0.10 per flag, capped at 0.30. Detected contradictions deduct 0.20. Confidence at or below 0.65 requires human review. This is an evidence-quality heuristic, not a calibrated probability.
 
 HOT routes to a simulated consultation invitation and explicit slot selection. WARM receives an approved follow-up. COLD is parked by default. Opt-outs suppress outreach. Sensitive inquiries, injection, identity conflicts and protected statuses use safety handling before normal action routing. All outbound actions recheck opt-out, status, the default three-message cap and action idempotency.
 

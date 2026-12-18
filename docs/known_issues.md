@@ -1,6 +1,6 @@
 # Current known issues and limitations
 
-The confirmed-defect register is [bug status](bug_status.md). The latest local full regression passed 287 tests with one existing Starlette/HTTPX warning; Ruff passed. Passing tests cover the exercised inputs and failure paths.
+The confirmed-defect register is [bug status](bug_status.md). The final local full regression passed 288 tests with one existing Starlette/HTTPX warning; Ruff passed. Passing tests cover the exercised inputs and failure paths.
 
 ## Evaluation and decision quality
 
@@ -16,7 +16,7 @@ The confirmed-defect register is [bug status](bug_status.md). The latest local f
 - Instagram raw capture accepts sender fields. Cross-channel email/phone evaluation cases use documented normalized-identity fixtures. Phone normalization does not infer country codes.
 - Supplied external event IDs enable webhook uniqueness. ID-less capture calls can create separate event records. No persisted payload-hash uniqueness is enforced.
 - SQLite serializes writes and local tests do not establish production concurrency guarantees. External side effects have acknowledgement/crash windows. Real providers need reconciliation/idempotency support.
-- In a controlled two-request booking race against file-backed SQLite, one request returned HTTP 200 and the other raised `OperationalError: database is locked`; the database retained exactly one booking and one confirmation and ended in `BOOKED`. The browser demo API now converts SQLAlchemy operational errors to sanitized HTTP 503 and tells the caller to inspect persisted status before retrying. Failure injection covers this mapping. Sequential same-slot replay remains idempotent. The response mitigation does not eliminate SQLite contention and the P2 limitation remains.
+- A synchronized two-session booking race against file-backed SQLite, after the API mitigation, returned HTTP 200 `BOOKED` to one caller and sanitized HTTP 503 to the other. Exactly one booking and one confirmation persisted, and the lead ended `BOOKED`. A prior run before mitigation exposed the raw `OperationalError: database is locked`. Failure injection covers the response mapping and no-booking-on-failure. Sequential same-slot replay remains idempotent. The response does not eliminate SQLite contention; the second caller must check state and retry if needed, so the P2 limitation remains.
 - In the browser confirmation, the structured selected-slot field remains correct, while the separate simulated confirmation sentence masks its time as `[REDACTED_PHONE]`. This is a P3 display issue; booking persistence and idempotent replay passed. The shared privacy redactor was not relaxed during release review.
 - Recovery and clarification expiry are operator-triggered. A failed DB cannot hold its own error record, so capture returns a retryable response.
 - Confidence, safety phrase matching and redaction are heuristic. The audit store is local and mutable. Pattern scans do not establish exhaustive security, anonymization or legal compliance.

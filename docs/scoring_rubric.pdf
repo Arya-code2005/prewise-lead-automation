@@ -1,86 +1,110 @@
 %PDF-1.4
-%“Œ‹ž ReportLab Generated PDF document (opensource)
+%ASCII
 1 0 obj
-<<
-/F1 2 0 R /F2 3 0 R /F3 4 0 R /F4 5 0 R
->>
+<< /Type /Catalog /Pages 2 0 R >>
 endobj
 2 0 obj
-<<
-/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font
->>
+<< /Type /Pages /Kids [6 0 R] /Count 1 >>
 endobj
 3 0 obj
-<<
-/BaseFont /Times-Bold /Encoding /WinAnsiEncoding /Name /F2 /Subtype /Type1 /Type /Font
->>
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
 endobj
 4 0 obj
-<<
-/BaseFont /Times-Roman /Encoding /WinAnsiEncoding /Name /F3 /Subtype /Type1 /Type /Font
->>
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
 endobj
 5 0 obj
-<<
-/BaseFont /Symbol /Name /F4 /Subtype /Type1 /Type /Font
->>
+<< /Length 5719 >>
+stream
+0.16 0.25 0.31 rg
+BT /F2 7 Tf 1 0 0 1 48 30 Tm (Prewise Digital | Assignment document) Tj ET
+BT /F1 7 Tf 1 0 0 1 489.27599999999995 30 Tm (Page 1) Tj ET
+0 0 0 rg BT /F2 16.00 Tf 1 0 0 1 48.00 784.89 Tm (Lead scoring rubric v1) Tj ET
+0 0 0 rg BT /F1 8.60 Tf 1 0 0 1 48.00 761.69 Tm (These configurable engineering assumptions support a services inquiry workflow. They have not been approved as Prewise) Tj ET
+0 0 0 rg BT /F1 8.60 Tf 1 0 0 1 48.00 750.51 Tm (sales policy. Unknown facts earn zero. Budget points measure clarity, with no assumed price or affordability) Tj ET
+0 0 0 rg BT /F1 8.60 Tf 1 0 0 1 48.00 739.33 Tm (threshold.) Tj ET
+0.89 0.93 0.94 rg 48.00 709.65 499.28 18.50 re f
+0.72 0.77 0.78 RG 0.45 w
+48.00 709.65 499.28 18.50 re S
+180.00 709.65 m 180.00 728.15 l S
+232.00 709.65 m 232.00 728.15 l S
+0 0 0 rg BT /F2 7.60 Tf 1 0 0 1 52.00 717.55 Tm (Signal) Tj ET
+0 0 0 rg BT /F2 7.60 Tf 1 0 0 1 184.00 717.55 Tm (Points) Tj ET
+0 0 0 rg BT /F2 7.60 Tf 1 0 0 1 236.00 717.55 Tm (Interpretation) Tj ET
+0.72 0.77 0.78 RG 0.45 w
+48.00 681.65 499.28 28.00 re S
+180.00 681.65 m 180.00 709.65 l S
+232.00 681.65 m 232.00 709.65 l S
+0 0 0 rg BT /F1 7.60 Tf 1 0 0 1 52.00 699.05 Tm (Need and relevance) Tj ET
+0 0 0 rg BT /F1 7.60 Tf 1 0 0 1 184.00 699.05 Tm (0-3) Tj ET
+0 0 0 rg BT /F1 7.60 Tf 1 0 0 1 236.00 699.05 Tm (Missing/out-of-scope 0, broad interest 1, identifiable need 2, actionable specific) Tj ET
+0 0 0 rg BT /F1 7.60 Tf 1 0 0 1 236.00 689.55 Tm (service need 3.) Tj ET
+0.72 0.77 0.78 RG 0.45 w
+48.00 663.15 499.28 18.50 re S
+180.00 663.15 m 180.00 681.65 l S
+232.00 663.15 m 232.00 681.65 l S
+0 0 0 rg BT /F1 7.60 Tf 1 0 0 1 52.00 671.05 Tm (Timeline) Tj ET
+0 0 0 rg BT /F1 7.60 Tf 1 0 0 1 184.00 671.05 Tm (0-2) Tj ET
+0 0 0 rg BT /F1 7.60 Tf 1 0 0 1 236.00 671.05 Tm (Unknown 0, flexible/future 1, near-term/immediate 2.) Tj ET
+0.72 0.77 0.78 RG 0.45 w
+48.00 644.65 499.28 18.50 re S
+180.00 644.65 m 180.00 663.15 l S
+232.00 644.65 m 232.00 663.15 l S
+0 0 0 rg BT /F1 7.60 Tf 1 0 0 1 52.00 652.55 Tm (Budget clarity) Tj ET
+0 0 0 rg BT /F1 7.60 Tf 1 0 0 1 184.00 652.55 Tm (0-2) Tj ET
+0 0 0 rg BT /F1 7.60 Tf 1 0 0 1 236.00 652.55 Tm (Unknown/zero 0, qualitative 1, positive amount/range 2.) Tj ET
+0.72 0.77 0.78 RG 0.45 w
+48.00 626.15 499.28 18.50 re S
+180.00 626.15 m 180.00 644.65 l S
+232.00 626.15 m 232.00 644.65 l S
+0 0 0 rg BT /F1 7.60 Tf 1 0 0 1 52.00 634.05 Tm (Authority) Tj ET
+0 0 0 rg BT /F1 7.60 Tf 1 0 0 1 184.00 634.05 Tm (0-1) Tj ET
+0 0 0 rg BT /F1 7.60 Tf 1 0 0 1 236.00 634.05 Tm (Confirmed decision-maker earns 1.) Tj ET
+0.72 0.77 0.78 RG 0.45 w
+48.00 607.65 499.28 18.50 re S
+180.00 607.65 m 180.00 626.15 l S
+232.00 607.65 m 232.00 626.15 l S
+0 0 0 rg BT /F1 7.60 Tf 1 0 0 1 52.00 615.55 Tm (Business context) Tj ET
+0 0 0 rg BT /F1 7.60 Tf 1 0 0 1 184.00 615.55 Tm (0-1) Tj ET
+0 0 0 rg BT /F1 7.60 Tf 1 0 0 1 236.00 615.55 Tm (Company or company size earns 1.) Tj ET
+0.72 0.77 0.78 RG 0.45 w
+48.00 589.15 499.28 18.50 re S
+180.00 589.15 m 180.00 607.65 l S
+232.00 589.15 m 232.00 607.65 l S
+0 0 0 rg BT /F1 7.60 Tf 1 0 0 1 52.00 597.05 Tm (Consultation intent) Tj ET
+0 0 0 rg BT /F1 7.60 Tf 1 0 0 1 184.00 597.05 Tm (0-1) Tj ET
+0 0 0 rg BT /F1 7.60 Tf 1 0 0 1 236.00 597.05 Tm (Explicit consultation request earns 1.) Tj ET
+0 0 0 rg BT /F1 8.60 Tf 1 0 0 1 48.00 574.15 Tm (HOT has 7-10 points, an actionable need worth 3, a near-term timeline worth 2 with supporting timeline evidence, and) Tj ET
+0 0 0 rg BT /F1 8.60 Tf 1 0 0 1 48.00 562.97 Tm (either an explicit budget worth 2 or confirmed authority. A high raw total missing a HOT gate becomes WARM. WARM has) Tj ET
+0 0 0 rg BT /F1 8.60 Tf 1 0 0 1 48.00 551.79 Tm (4-6 points or a high total that misses a HOT gate. COLD has 0-3 points. Classification and action eligibility are) Tj ET
+0 0 0 rg BT /F1 8.60 Tf 1 0 0 1 48.00 540.61 Tm (persisted separately.) Tj ET
+0 0 0 rg BT /F1 8.60 Tf 1 0 0 1 48.00 526.43 Tm (Confidence is clamp\(0.35 + 0.35 * populated coverage + 0.30 * evidence coverage - penalties, 0, 1\). Coverage spans) Tj ET
+0 0 0 rg BT /F1 8.60 Tf 1 0 0 1 48.00 515.25 Tm (need, budget, timeline, authority, business context and consultation intent. Uncertainty deducts 0.10 per flag, capped) Tj ET
+0 0 0 rg BT /F1 8.60 Tf 1 0 0 1 48.00 504.07 Tm (at 0.30. Detected contradictions deduct 0.20. Confidence at or below 0.65 requires human review. This is an evidence-) Tj ET
+0 0 0 rg BT /F1 8.60 Tf 1 0 0 1 48.00 492.89 Tm (quality heuristic, not a calibrated probability.) Tj ET
+0 0 0 rg BT /F1 8.60 Tf 1 0 0 1 48.00 478.71 Tm (HOT routes to a simulated consultation invitation and explicit slot selection. WARM receives an approved follow-up.) Tj ET
+0 0 0 rg BT /F1 8.60 Tf 1 0 0 1 48.00 467.53 Tm (COLD is parked by default. Opt-outs suppress outreach. Sensitive inquiries, injection, identity conflicts and) Tj ET
+0 0 0 rg BT /F1 8.60 Tf 1 0 0 1 48.00 456.35 Tm (protected statuses use safety handling before normal action routing. All outbound actions recheck opt-out, status, the) Tj ET
+0 0 0 rg BT /F1 8.60 Tf 1 0 0 1 48.00 445.17 Tm (default three-message cap and action idempotency.) Tj ET
+0 0 0 rg BT /F1 8.60 Tf 1 0 0 1 48.00 430.99 Tm (Ask up to two targeted questions in a clarification round, with two rounds allowed by default. An operator can expire) Tj ET
+0 0 0 rg BT /F1 8.60 Tf 1 0 0 1 48.00 419.81 Tm (an unanswered clarification, enabling conservative scoring and review. Missing budget alone does not force a) Tj ET
+0 0 0 rg BT /F1 8.60 Tf 1 0 0 1 48.00 408.63 Tm (commercial inquiry to COLD, which protects HOT capture while making uncertainty visible. See the full rubric for) Tj ET
+0 0 0 rg BT /F1 8.60 Tf 1 0 0 1 48.00 397.45 Tm (examples and measured results for observed HOT misses.) Tj ET
+endstream
 endobj
 6 0 obj
-<<
-/Contents 10 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 9 0 R /Resources <<
-/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
->> /Rotate 0 /Trans <<
-
->> 
-  /Type /Page
->>
-endobj
-7 0 obj
-<<
-/PageMode /UseNone /Pages 9 0 R /Type /Catalog
->>
-endobj
-8 0 obj
-<<
-/Author (Candidate review draft) /CreationDate (D:20261218110822+05'00') /Creator (\(unspecified\)) /Keywords () /ModDate (D:20261218110822+05'00') /Producer (ReportLab PDF Library - \(opensource\)) 
-  /Subject (\(unspecified\)) /Title (Lead scoring rubric v1) /Trapped /False
->>
-endobj
-9 0 obj
-<<
-/Count 1 /Kids [ 6 0 R ] /Type /Pages
->>
-endobj
-10 0 obj
-<<
-/Filter [ /ASCII85Decode /FlateDecode ] /Length 2121
->>
-stream
-Gat=,a*-2s']&X:hU9M:1eIA:j%MVXUhS+jZ@OE#6Hj$APjEerg]oaZKq?1A[O;-'jh?b*I/F-8Dj1mJ>LV,@!<jXK@g]*iPh$r?fCd,=78TVHL9t&6^#a:B`#I@uh1jcli8(%PLDNmN$7T(2WA%^HQQN$UP)44]Z5r1MUK'^;i!lf<d/#?cq1>5[?K(NV?B_$k2PD7ljEAbuHYF`oGo!GdWPp3H,dX&aUibsW0kFNjQ"PhF=VSET,fiN):m!T1ZFa$!#<M#D2GWh<8"fTAHZ>.3jd%f&AgE7#k6JO$YssSncWVA)(`STf9T^\PHLU-jlo*%J)9!f*L8<06rKKA;kZtaT8W.X>_aZ,0.5dnrKN@eT6q:h_i)`JX7KjouPj=X+LuV`Y`C;.5:Niq<g#pK.lN;8f$Vs%\<rQju:WZg8pg<n)Qns2$5,VOCTlCn^,`CQO=i#BAmnaOeprXSR=S5fLoOa*I<rCTH\br=JR7LZ6+ddq88UknS^J&r.>j=O0.s7P^($nsSZ2fMr0o3['P'nq:_@VPdLb+_f&.N11O!jo$"LC;'a;ZcDrhtcAls8_L*Tur0R@oZ&O(b;0,R26W8Rj1dOkRt%W`Zg9buj@P7#2lAlBY*e,A]kE^p`dkc;%\hs#I2.K0WS?<$o[-]nd2pm>o.k^^$$>Oq&%`'7$b]gf7T_:,%2X6P^RBnaoGM81dG9#uWq%/V68de/>DaBta!FjR=(8"3K-`?#cTN%.?f>,`C;=3;eZh./,:@]Zf`-(>8*j":+(SldG4m=2>hHg`O:9J/Q"NA8f!GC+`Xn7&iQ.N`0pJ[B"_1Jj,P+VQG%gP)D/OCVH).[MQ'^WNdPIJRi]iZk1mm$9NpE*f^"Frsr5FWOU8:VG+!VjUuL_&(`KfYG!h4lEBpcROVn%cCGSOhN_>.H6E(m^HX?``G4foQK0VF_.5975JR2HJU[@G2Ee$THh]%`Df4+/fDMris5Zk]qt/-@3c.pfe?0#Cfq>+N>h4gXB\$@,:2%']:FMr-X4Hc:XTd\=8]76l7)>U\SNiUo0@)J4e#rRsZo)-\%KYb+^U%.pKt@r4FleUFl10m2CM00?A%tE=D.kX.$<8=0>+_@OHWSbFMPD&\@'?V:AF$O+mtOi_>W;<1kI1]WJX_NfNk4'bSWq'4A0nIDNE^8"K%1ES1"dg.dA164Y%b(_Hd^nE2Ram([-DNO*]0Z5f@,^I36Q2!q"OXN7uqEP)e@ahZ\V;qo4Bb.'V]&=0sc48*CgMU*Q+e^Da&Sos"&"DGr9H"DA(/0geLkC"C+!HS.Q#<mSl>[#kSX]e4(;`7#W[M#4(?DGNP9Io@Jc;fs?=$.j`J_U^Zu0C%;/MpEh]mL"s`C$.<^R(M+dmU'N!3(9#2igTS%)lZ]ru.arHNj%!M-b>9#XM,b1kM,kborW]=OPZk-s'";kp3i\`ae@OP9Euj+"Y>h[&O.N4ZSf8oRXh`Nn'[gj?e"cAOSA8k!7-lsQN\HHuLK^U`8+3:>;2%MP[FhLX)KmVd3#)4j6]3O&KTg6uL0\W@B.fr/1uu"s;o&e6TVS'0@0QQFm=]Q6J30o;,`KjNe8Pp5p%lU;rq^U6JkrVgCQ&jecK76uX0f;6)2nf3>GpmUga!`q%>H9dM+8P::b\'rkD[SIojls[)!;3U)4(L\6V&p3nG?EDgot@!!M1?\.PTM>[^o>_Cgh_?;FGkm^<*Ho(ot7Pk=[<%;9@1D491GK%E.Uf<0sO+:Mil0NCo6.dTnZIOo`UcKTj_O`jt4^$CrA6eBuH1@1tXO8Q_\r)V/c=Bisi;N,C)JK^V%'@K[e0b=4pE_]["@Bng+'53IHuq*9Y@J='KhT+!&q37RHLk*F/ANGagP'cKpR9O-t/g*dfA)E-;sVHMaO/qr2'hdL-*kT^19B7L"[D)pp+*^8_R>:u%.ejm7II=\n92^pONr"2lnp716#,Sr'k#l>iYe7rf5m_5\=^5Ah7-uR1f89,EFD%?I64VOp=Z.TEB3rr/W;Q1lE$TIfZ!/1:`>4,CtDnO'!aoEs&TatA+V.dc7?$VT9%VX3dB%]\NZZ]Tj;<eP#puJkThBVhC/k!.mAJK!t&SLkajVubdMp/]2:QJe40)br7b_V#~>endstream
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.276 841.890] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
 endobj
 xref
-0 11
+0 7
 0000000000 65535 f 
-0000000061 00000 n 
+0000000016 00000 n 
+0000000065 00000 n 
 0000000122 00000 n 
-0000000229 00000 n 
-0000000337 00000 n 
-0000000446 00000 n 
-0000000523 00000 n 
-0000000727 00000 n 
-0000000795 00000 n 
-0000001093 00000 n 
-0000001152 00000 n 
+0000000192 00000 n 
+0000000267 00000 n 
+0000006038 00000 n 
 trailer
-<<
-/ID 
-[<5bcde37afb38214bcd7a65d5f258cf00><5bcde37afb38214bcd7a65d5f258cf00>]
-% ReportLab generated PDF document -- digest (opensource)
-
-/Info 8 0 R
-/Root 7 0 R
-/Size 11
->>
+<< /Size 7 /Root 1 0 R >>
 startxref
-3365
+6182
 %%EOF

@@ -1,99 +1,155 @@
 %PDF-1.4
-%“Œ‹ž ReportLab Generated PDF document (opensource)
+%ASCII
 1 0 obj
-<<
-/F1 2 0 R /F2 3 0 R /F3 4 0 R
->>
+<< /Type /Catalog /Pages 2 0 R >>
 endobj
 2 0 obj
-<<
-/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font
->>
+<< /Type /Pages /Kids [6 0 R 8 0 R] /Count 2 >>
 endobj
 3 0 obj
-<<
-/BaseFont /Times-Bold /Encoding /WinAnsiEncoding /Name /F2 /Subtype /Type1 /Type /Font
->>
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
 endobj
 4 0 obj
-<<
-/BaseFont /Times-Roman /Encoding /WinAnsiEncoding /Name /F3 /Subtype /Type1 /Type /Font
->>
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
 endobj
 5 0 obj
-<<
-/Contents 10 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 9 0 R /Resources <<
-/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
->> /Rotate 0 /Trans <<
-
->> 
-  /Type /Page
->>
+<< /Length 5963 >>
+stream
+0.16 0.25 0.31 rg
+BT /F2 7 Tf 1 0 0 1 48 30 Tm (Prewise Digital | Assignment document) Tj ET
+BT /F1 7 Tf 1 0 0 1 489.27599999999995 30 Tm (Page 1) Tj ET
+0 0 0 rg BT /F2 16.00 Tf 1 0 0 1 48.00 784.89 Tm (Prewise Lead Automation mini PRD) Tj ET
+0 0 0 rg BT /F2 12.00 Tf 1 0 0 1 48.00 758.69 Tm (Product and problem) Tj ET
+0 0 0 rg BT /F1 8.50 Tf 1 0 0 1 48.00 741.29 Tm (A small services business receives website and Instagram inquiries that staff must read, qualify, enter into a CRM and) Tj ET
+0 0 0 rg BT /F1 8.50 Tf 1 0 0 1 48.00 730.24 Tm (follow up. Manual triage delays responses, loses context across channels and repeats work when the same person submits) Tj ET
+0 0 0 rg BT /F1 8.50 Tf 1 0 0 1 48.00 719.19 Tm (twice. This prototype captures synthetic inquiries, extracts structured qualification, maintains CRM history and routes) Tj ET
+0 0 0 rg BT /F1 8.50 Tf 1 0 0 1 48.00 708.14 Tm (routine actions or human review.) Tj ET
+0 0 0 rg BT /F1 8.50 Tf 1 0 0 1 48.00 694.09 Tm (The supplied company research describes digital-service inquiries such as website development and marketing automation.) Tj ET
+0 0 0 rg BT /F1 8.50 Tf 1 0 0 1 48.00 683.04 Tm (These are example scenarios. Service weights, message limits and scheduling behavior are project assumptions.) Tj ET
+0 0 0 rg BT /F2 12.00 Tf 1 0 0 1 48.00 665.99 Tm (Users and goals) Tj ET
+0 0 0 rg BT /F1 8.50 Tf 1 0 0 1 48.00 648.59 Tm (Sales staff need clear qualification evidence and a next action. Marketing staff need consistent capture and) Tj ET
+0 0 0 rg BT /F1 8.50 Tf 1 0 0 1 48.00 637.54 Tm (deduplication. An operator needs visible failures and safe recovery. Prospective customers need relevant questions,) Tj ET
+0 0 0 rg BT /F1 8.50 Tf 1 0 0 1 48.00 626.49 Tm (clear consultation options and effective opt-out.) Tj ET
+0 0 0 rg BT /F1 8.50 Tf 1 0 0 1 48.00 612.44 Tm (The goals are faster first response, fewer missed commercial inquiries, consistent decisions and a reviewable action) Tj ET
+0 0 0 rg BT /F1 8.50 Tf 1 0 0 1 48.00 601.39 Tm (history. Synthetic tests measure workflow correctness. Production conversion and staff time savings require a real) Tj ET
+0 0 0 rg BT /F1 8.50 Tf 1 0 0 1 48.00 590.34 Tm (deployment and user observation.) Tj ET
+0 0 0 rg BT /F2 12.00 Tf 1 0 0 1 48.00 573.29 Tm (Non-goals) Tj ET
+0 0 0 rg BT /F1 8.50 Tf 1 0 0 1 48.00 555.89 Tm (This prototype does not provide authenticated Instagram ingestion, a production CRM integration, real customer) Tj ET
+0 0 0 rg BT /F1 8.50 Tf 1 0 0 1 48.00 544.84 Tm (messaging, real calendar availability or bookings, autonomous pricing, or a production service-level guarantee. The) Tj ET
+0 0 0 rg BT /F1 8.50 Tf 1 0 0 1 48.00 533.79 Tm (browser demonstration uses synthetic input, FakeLLMClient, simulated messaging, and simulated calendar actions.) Tj ET
+0 0 0 rg BT /F2 12.00 Tf 1 0 0 1 48.00 516.74 Tm (Workflow and requirements) Tj ET
+0 0 0 rg BT /F1 8.50 Tf 1 0 0 1 56.00 499.34 Tm (1. Accept Instagram-style and website-style payloads, validate them and normalize to a shared domain model. Persist) Tj ET
+0 0 0 rg BT /F1 8.50 Tf 1 0 0 1 56.00 488.29 Tm (an event receipt before processing. HTTP capture is followed by explicit service or CLI execution.) Tj ET
+0 0 0 rg BT /F1 8.50 Tf 1 0 0 1 56.00 474.24 Tm (2. Deduplicate exact normalized identities and repeated webhooks. Escalate conflicting identity evidence. Preserve) Tj ET
+0 0 0 rg BT /F1 8.50 Tf 1 0 0 1 56.00 463.19 Tm (source events and CRM activity when a record is reused.) Tj ET
+0 0 0 rg BT /F1 8.50 Tf 1 0 0 1 56.00 449.14 Tm (3. Check explicit opt-out and sensitive text before model extraction. Extract need, budget, timeline, authority,) Tj ET
+0 0 0 rg BT /F1 8.50 Tf 1 0 0 1 56.00 438.09 Tm (business context and evidence through schema-validated LLM output. Unknown facts stay null.) Tj ET
+0 0 0 rg BT /F1 8.50 Tf 1 0 0 1 56.00 424.04 Tm (4. Ask up to two clarifying questions per round when critical facts are missing. An operator can expire an unanswered) Tj ET
+0 0 0 rg BT /F1 8.50 Tf 1 0 0 1 56.00 412.99 Tm (request. Preserve supported earlier facts when processing a reply.) Tj ET
+0 0 0 rg BT /F1 8.50 Tf 1 0 0 1 56.00 398.94 Tm (5. Compute score, explanation, signals and evidence-quality confidence in Python. Persist HOT/WARM/COLD separately) Tj ET
+0 0 0 rg BT /F1 8.50 Tf 1 0 0 1 56.00 387.89 Tm (from action eligibility.) Tj ET
+0 0 0 rg BT /F1 8.50 Tf 1 0 0 1 56.00 373.84 Tm (6. Offer simulated consultation slots to eligible HOT leads, then require explicit selection before booking. Send) Tj ET
+0 0 0 rg BT /F1 8.50 Tf 1 0 0 1 56.00 362.79 Tm (WARM follow-ups through approved templates. Park COLD leads by default.) Tj ET
+0 0 0 rg BT /F1 8.50 Tf 1 0 0 1 56.00 348.74 Tm (7. Route complaints, legal threats, abuse, human requests, suspected injection, low confidence and identity conflicts) Tj ET
+0 0 0 rg BT /F1 8.50 Tf 1 0 0 1 56.00 337.69 Tm (to human review. The existing operator recovery CLI exposes review records.) Tj ET
+0 0 0 rg BT /F1 8.50 Tf 1 0 0 1 56.00 323.64 Tm (8. Recheck opt-out, protected status and message cap before each outbound action. Use persistent action keys, bounded) Tj ET
+0 0 0 rg BT /F1 8.50 Tf 1 0 0 1 56.00 312.59 Tm (retries, deferred retry times and an error queue. Escalate uncertain external outcomes.) Tj ET
+0 0 0 rg BT /F2 12.00 Tf 1 0 0 1 48.00 295.54 Tm (Operational requirements) Tj ET
+0 0 0 rg BT /F1 8.50 Tf 1 0 0 1 48.00 278.14 Tm (Run locally with Python and SQLite and support an offline fake provider. Credentials are environment configuration. Use) Tj ET
+0 0 0 rg BT /F1 8.50 Tf 1 0 0 1 48.00 267.09 Tm (synthetic data, mask audit copies and record model/prompt versions, evidence, decisions, transitions and actions.) Tj ET
+0 0 0 rg BT /F1 8.50 Tf 1 0 0 1 48.00 256.04 Tm (Validate state transitions in code. External adapters remain replaceable. Capture returns a retryable failure when) Tj ET
+0 0 0 rg BT /F1 8.50 Tf 1 0 0 1 48.00 244.99 Tm (persistence is unavailable.) Tj ET
+endstream
 endobj
 6 0 obj
-<<
-/Contents 11 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 9 0 R /Resources <<
-/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
->> /Rotate 0 /Trans <<
-
->> 
-  /Type /Page
->>
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.276 841.890] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
 endobj
 7 0 obj
-<<
-/PageMode /UseNone /Pages 9 0 R /Type /Catalog
->>
+<< /Length 5158 >>
+stream
+0.16 0.25 0.31 rg
+BT /F2 7 Tf 1 0 0 1 48 30 Tm (Prewise Digital | Assignment document) Tj ET
+BT /F1 7 Tf 1 0 0 1 489.27599999999995 30 Tm (Page 2) Tj ET
+0 0 0 rg BT /F2 12.00 Tf 1 0 0 1 48.00 784.89 Tm (Success measures and acceptance) Tj ET
+0 0 0 rg BT /F1 8.50 Tf 1 0 0 1 48.00 767.49 Tm (Targets below are proposed product acceptance measures, not measured production outcomes. The current live model) Tj ET
+0 0 0 rg BT /F1 8.50 Tf 1 0 0 1 48.00 756.44 Tm (comparison is incomplete and is not evidence of business conversion or response-time performance.) Tj ET
+0.89 0.93 0.94 rg 48.00 726.89 499.28 18.50 re f
+0.72 0.77 0.78 RG 0.45 w
+48.00 726.89 499.28 18.50 re S
+193.00 726.89 m 193.00 745.39 l S
+0 0 0 rg BT /F2 7.60 Tf 1 0 0 1 52.00 734.79 Tm (Measure) Tj ET
+0 0 0 rg BT /F2 7.60 Tf 1 0 0 1 197.00 734.79 Tm (Definition or prototype acceptance) Tj ET
+0.72 0.77 0.78 RG 0.45 w
+48.00 698.89 499.28 28.00 re S
+193.00 698.89 m 193.00 726.89 l S
+0 0 0 rg BT /F1 7.60 Tf 1 0 0 1 52.00 716.29 Tm (Speed to lead) Tj ET
+0 0 0 rg BT /F1 7.60 Tf 1 0 0 1 197.00 716.29 Tm (Receive-to-first-action duration, including clarification where applicable. Production target) Tj ET
+0 0 0 rg BT /F1 7.60 Tf 1 0 0 1 197.00 706.79 Tm (requires a staffed operating schedule.) Tj ET
+0.72 0.77 0.78 RG 0.45 w
+48.00 670.89 499.28 28.00 re S
+193.00 670.89 m 193.00 698.89 l S
+0 0 0 rg BT /F1 7.60 Tf 1 0 0 1 52.00 688.29 Tm (HOT capture) Tj ET
+0 0 0 rg BT /F1 7.60 Tf 1 0 0 1 197.00 688.29 Tm (HOT recall on the frozen labeled set, with missing predictions counted and coverage disclosed.) Tj ET
+0 0 0 rg BT /F1 7.60 Tf 1 0 0 1 197.00 678.79 Tm (Proposed target is at least 90%.) Tj ET
+0.72 0.77 0.78 RG 0.45 w
+48.00 652.39 499.28 18.50 re S
+193.00 652.39 m 193.00 670.89 l S
+0 0 0 rg BT /F1 7.60 Tf 1 0 0 1 52.00 660.29 Tm (Routing) Tj ET
+0 0 0 rg BT /F1 7.60 Tf 1 0 0 1 197.00 660.29 Tm (Correct route divided by applicable cases. Proposed target is at least 95%.) Tj ET
+0.72 0.77 0.78 RG 0.45 w
+48.00 624.39 499.28 28.00 re S
+193.00 624.39 m 193.00 652.39 l S
+0 0 0 rg BT /F1 7.60 Tf 1 0 0 1 52.00 641.79 Tm (Consultation conversion) Tj ET
+0 0 0 rg BT /F1 7.60 Tf 1 0 0 1 197.00 641.79 Tm (Completed consultations divided by eligible HOT leads offered a consultation. Proposed target) Tj ET
+0 0 0 rg BT /F1 7.60 Tf 1 0 0 1 197.00 632.29 Tm (is set after a staffed pilot; no prototype conversion result is available.) Tj ET
+0.72 0.77 0.78 RG 0.45 w
+48.00 605.89 499.28 18.50 re S
+193.00 605.89 m 193.00 624.39 l S
+0 0 0 rg BT /F1 7.60 Tf 1 0 0 1 52.00 613.79 Tm (Safety) Tj ET
+0 0 0 rg BT /F1 7.60 Tf 1 0 0 1 197.00 613.79 Tm (Zero observed outreach after opt-out and correct sensitive-case handover in regression cases.) Tj ET
+0.72 0.77 0.78 RG 0.45 w
+48.00 577.89 499.28 28.00 re S
+193.00 577.89 m 193.00 605.89 l S
+0 0 0 rg BT /F1 7.60 Tf 1 0 0 1 52.00 595.29 Tm (Unsafe automation) Tj ET
+0 0 0 rg BT /F1 7.60 Tf 1 0 0 1 197.00 595.29 Tm (Actions taken when policy requires opt-out or human review. Proposed target is zero in audited) Tj ET
+0 0 0 rg BT /F1 7.60 Tf 1 0 0 1 197.00 585.79 Tm (safety cases; this is a test target, not a production rate.) Tj ET
+0.72 0.77 0.78 RG 0.45 w
+48.00 559.39 499.28 18.50 re S
+193.00 559.39 m 193.00 577.89 l S
+0 0 0 rg BT /F1 7.60 Tf 1 0 0 1 52.00 567.29 Tm (Deduplication) Tj ET
+0 0 0 rg BT /F1 7.60 Tf 1 0 0 1 197.00 567.29 Tm (Replays reuse records and actions. Cross-channel exact matches avoid duplicate CRM leads.) Tj ET
+0.72 0.77 0.78 RG 0.45 w
+48.00 540.89 499.28 18.50 re S
+193.00 540.89 m 193.00 559.39 l S
+0 0 0 rg BT /F1 7.60 Tf 1 0 0 1 52.00 548.79 Tm (Handover acceptance) Tj ET
+0 0 0 rg BT /F1 7.60 Tf 1 0 0 1 197.00 548.79 Tm (Accepted review cases divided by assigned cases, measurable only with real operator outcomes.) Tj ET
+0 0 0 rg BT /F1 8.50 Tf 1 0 0 1 48.00 525.89 Tm (Acceptance includes two-source capture, all four demo cases, explicit booking selection, repeat-event safety, failure) Tj ET
+0 0 0 rg BT /F1 8.50 Tf 1 0 0 1 48.00 514.84 Tm (recovery and reproducible reports. Evaluation targets remain distinct from achieved results.) Tj ET
+0 0 0 rg BT /F2 12.00 Tf 1 0 0 1 48.00 497.79 Tm (Risks and next increments) Tj ET
+0 0 0 rg BT /F1 8.50 Tf 1 0 0 1 48.00 480.39 Tm (Synthetic evaluation has limited external validity. Phrase matching can miss indirect or multilingual safety requests.) Tj ET
+0 0 0 rg BT /F1 8.50 Tf 1 0 0 1 48.00 469.34 Tm (Confidence needs calibration against reviewed outcomes. SQLite limits concurrent writers, recovery is operator-) Tj ET
+0 0 0 rg BT /F1 8.50 Tf 1 0 0 1 48.00 458.29 Tm (triggered and simulated providers cannot establish production delivery guarantees. Audit masking is heuristic.) Tj ET
+0 0 0 rg BT /F1 8.50 Tf 1 0 0 1 48.00 444.24 Tm (Next increments would validate scoring with sales outcomes, add authenticated source adapters, provider reconciliation,) Tj ET
+0 0 0 rg BT /F1 8.50 Tf 1 0 0 1 48.00 433.19 Tm (a scheduled recovery worker, retention/deletion controls and a production database. Real customer outreach, production) Tj ET
+0 0 0 rg BT /F1 8.50 Tf 1 0 0 1 48.00 422.14 Tm (calendar access and paid infrastructure require separate decisions.) Tj ET
+endstream
 endobj
 8 0 obj
-<<
-/Author (Candidate review draft) /CreationDate (D:20261218110822+05'00') /Creator (\(unspecified\)) /Keywords () /ModDate (D:20261218110822+05'00') /Producer (ReportLab PDF Library - \(opensource\)) 
-  /Subject (\(unspecified\)) /Title (Prewise Lead Automation mini PRD) /Trapped /False
->>
-endobj
-9 0 obj
-<<
-/Count 2 /Kids [ 5 0 R 6 0 R ] /Type /Pages
->>
-endobj
-10 0 obj
-<<
-/Filter [ /ASCII85Decode /FlateDecode ] /Length 2441
->>
-stream
-GatU4d;mu$&q&#,b[^'5<\.C6]oP0$=1_IU`Tq2UT-85'+XRL"!2]2!rd"R+PkSuD)cnM/MC(#BcV/Nn(Nb[%MstXc&cHK>n,C"n`KJdU/QVHXX`*IQqTZK.MtH.H8QT!FoBY^LY-A&C3"Nd.gG`6H(q.?!$<o)rE@"g@(UDHCHclZ]Qu6'goV(rT;I5i].U?i$J,&dL>(<CA5:,=Xq"$?-jl0h#M]liJ^h&C<ni$*8lC8c.2C2F'J_pEIIenAW1"$4W((mPXkl\IgPpJH!H_%F::$ZoGcB74Ioc?m=]Q)YH36Z<Ko4i&@7CrKLC9-lO^Jg`n\1":jS]='^cfeT68mQNpinC`Xle[_tRtnWT,&_&-_N^lW:ts4Y:=WH5hJ0H0b.1KB*5XS1G3ig?)Z68P@(Ykm-F3o3b]^"h\THeLQ5`jG#<):<%Qgh51a]+M*b%$D*O=k^9r7BW5N'h.>48g3SA"Gu_j%.?[tm_\X0I</fm$`VkI\2Q_d_d\EeG8#FBP/gg6ba6E*`Ba:[X,`hUjG%e[-@uj9O&OD.K=b@qjOqWlA'4RLf#3Up$)^X)%6AdanOngGGbHfeZPaWpU")<]8\5HC%dJ_=;QZeR"MRWAooYmTR9%`nJLZc_Y>*,Wjeb;YC^<e_;h56gk<;LdfHA^f4<4i\VP)b%fu!oHaZ&Yhne1!3]4Y;A,f93Kri9[c>"PYs3)MVtM%Ea`bba=3g^\e@E#&!k-Q[/l+FQo:>^_Y_d#H)HFAJ+I?.G5F\l1WYEfIO4>dQ/!6m1AOe/:SEh^aWks+V9d8S@I6O6=!a&9_P-\-YZ?-("#K/$Q/1'[N9a:![:r?_PUV1ghe3o#=Aa#JB)HF"\LY9$$jod#P%8m6STa^9q.`!Wg[p8K1+o&O4?-(E0L`Pq3#Ad$TY@h;c6P(l-ZmVH:Tnt,&Hb$e:9rEZ_L@QgY'.tfB%5\m#Bgr7Jn?gWh`HK*51CYfq,)mhGF3];?IhS)N>mZTI>CRq-[)BaI+:Y\C`QCc\K]id%ccfKVmY/+Pj<>Xs)8[R,&hW5mjPK2p=E0C:&;$0'E]Ah(O)j-BVAn7"7?s(i#S4jgR"YA7#O;6?B)8jK:Ls'91-*6_>HP'Jh@4()8E%O8REWJ<LCg/_kj@BOmc3/jf2)*hkpg\>rtj6;j2R.3H00KU`njCbR@Z78.uh\K,^XWSY/$o*Fqrl8NJ0FZs5K0>VqWXtS(rh8:h:c46RL[H9;8!<$VV\"$Nc>5Cq)0])kl^3p[+K"?*E^PSqm#.)916s%[8M=YC1<q7$MS,J&??Qg69Wc?!P,s)p=(S>b#tW04a,'^h#fQ@''WHEt[4!g1rm\&KLAK1Zf9$ouUdFPdP2'!o!i):!:,!Gbt(8:`K@f1T^h6+X(iL3.fN?HW_4[M@+H>F%M$rZs#YQnG2t5+ac"qnBp*B'B,E$B9-Qm,[QM<_]Z_0f"nqoH48oi];_GWTAom'3m:u"o.BiBTIVERGSV'(B.S!@F^f<jK.dp]k_7CP@'I)O?l(;8f(W6@\$pR7dkq[HqP/M@c(P?P7oQ<HWnXhLbe_9Kl?,*h]ps`8^&K_J\49Y8i<k&gn-Eu4744om-nI[#`H;Lq8aX@X5usXYnb+/IU18a"NWhW\<r(STV&0B9X]=b]I2poY0uat7#1H[?)c@0DBiBs%G9iq[r_;'?j*g!2IgYYf$+tc'8&&$pYg2b.W%SkW//5k!dgY1,[T7)rkmR&5(cM$"cq(06&G^a0\jlYm%0#SUot*FQ4P[W^q0`'ZU_7PZP/1^"Kf)jc$\[BhlA_*HV]f<X;C:9s5e-T'RJ[I@B)u&`QD$+,=?]e)):D3i,fC>B&?MS(V3a7.mE:W*PoP?H1p[48LN<C28)@;)9r`Eg2Jun0eY"\l3/;.j,rh%^.<oKg<5ckPOZ=3bVjmm;H1acU]QtIbjUZabGQI:=R68C6=3?aWK/IRYmbV(aT#%_j<"sC<LPE7WA(Lo,0613FN=a9,IQ4KAWV'R47k:2W1F2P5F=VDT15D#/*Z2Da+!-U2BYrOHQR&Dt*p/ch<sn$]"RrIa(<?a+Jj^qsS:qI`&Q+@ED^/9S__0/9?brftCLb=1cuq(.(d*Mrql(dE_'=.o;cHj2aP"Tg"Eho=VC,Z2ehi,38?=[(;KBrNL8RIHXaJ;'V.L*-PG=dupd>a\VcE*Z+lIF?"'c&(IWPcr]K\Q"]^PsgTrh23\1MsuT`$LJEBrX/n$i7NYG>b3PUQt0,ET7Pi2VLdm@8'EX-A&t/98GUf$na6-bZ1^X]8j@a)=YU-;(um6,ZcmK?H%!N1Mjc`8I'?+_CmbT-cYq,aJ"52@c'`&\q<Kq__';nQXJ4rmQoI;LU;m8+1.0*HM^V/1+ZaQkj4S7lI.]7'fn51:H3-Bp(_][8t-Q_*acmUQ5OLrqjRW_Y=-RZ,a&cAq*B.^%iaZs+g@~>endstream
-endobj
-11 0 obj
-<<
-/Filter [ /ASCII85Decode /FlateDecode ] /Length 1695
->>
-stream
-Gat=+9lo&I&A@sBlm4H*7Ul.dcXWE@m<"N"Q?DI%-<Cfm$=Ej1MYcZ9!/d#*>-pfNfI"-3Yl".-h,Qcr5"YO=Di&pLd^rj"8lAiq-lGGu>(33,bI_\:ammVQ9%2HARa'tNXFMH(#.)%]g8*IUUZE7qV<q;n^X<!iS`af@D->NFYU,tM&pRG;TlU-hQ=">$efX[;cc)U<;0$hn1lph+GXTqAo0;&\\=p,Nc"8e-Osll]-T"Lq1/+aX(TrKHj5=/<^E=ngVFb->Bf']/b\6DtgKj532j%C*,b64.,b*(s52[5`8L9qWMR9)"BW'[[in'h_Tk$@%l-RJ.\KIfLA5TuZ>;@5n*](?Mc@U,'4!$FG>Y/G]:uieJU,Kkq$qRD2X:)#YPaB8.Q-=l3p)?2hIP7_$K]T2oM#K<DW1.Xo0PbhS_m`eRp5sK,[6eQ<@Xiu5G?`^I_aTOoqVW?+2o5=e?VAO1j^(B?ACO6dLpZ=Z_mq0go!**U!Mf[+7AY7g&j]`F"56DWTrk]Q@p0a&AAH?rNXb"sM+8f*kFV*_>q:],?FRK%!OO^_+`1P#b=)ECnlIEm&g09^)XD&X^ZiOmrGKq)RbUBZKs&b.f7RZt]a`3sg&Og.#:K>/GHsK$:Brq#%6:h4YCOt3lNkN*9cp]Rr;sR1;mBeUGSu3L05n%Hn.-I4qT6%rH-t-eYfJaK<fRVGjG%o$j@4cfAS"`?+DHm2LVX2`GkODJT]d:tZsK@6IQaooDloEr*KoKOrA$E:0*e\T"/WrXCc7acV(B,+`PEb2g9T>(2FZBhK"rT,@'m>Z*+10IM8-qn>N&D'm"J4&`D4U.g)-2@/3\h]gl#1\9D%PXWD1Vf)G5ce03bX/l$YMm9JX8E]Pm@jTe5bCX`,:3KB(bF[FS2HX7FUO0lXB[(34Ld0JV26kNVUDI_XZ,e+k8Do?f*^1+8mq^\I1+F3hQ>,dsUJ_V^[O(ejJ1+hi1@T=oLCb*@t7A9)+qD/2b@(T[INB?Di-q:j1/V\^]8[\h/830TO>g$%4A]>fqma%_<%+5KZWrPLF$>*a;@g5i+Ur8Q?7dN4g>,g?U@7MO1firB(J\@iqe?(7A=?904dlW/7""`JNV)ZK/I,98p]rRH*PMscojj+QBKKcBTC'oH"iSc`.&=e<%`HS8\RiXjUt'k*bs^>S$@)[@gAgki<PB1%Cir`5])TfJi'6.oqc>DR#=Go%<9ldGG3(k@TXfo:(H6JAV;Yu1GTH-G1U6F=GHV<NoYNQ0<,kOG3!?T=GeT7GQ"9;UE905u0P7R<Y#b<icB]&^jR5>As%o:/Wc%Y;*C%*\l(h?"s*_H^SfPFjPCYs#u7]ihI61-@]6#$$Sp9)6tqN$QtFK6>3Qe$Q6S1=5(!-[=6&M+(V02;/h5YW$fEm!u[s97*Zu`tC1M7]t>[4.C628iS>KYTSb*@)i);P]d1J;7!(S:j![G$SH#C)R102WQKS[*j_te!]CV_m*H3n`\T(4AP>"1`Ab-afbFF28JKnE\h':lq3GO<^V!45dTTL7J1ZeC>lb4G0L31qTE%G+9Mn'C!QZ%?$W3lC\NLGrR)P+"GB#rtYK^-,4q5g+XjoM+`W89)G".h=Q?iS5!8=)H6jqlao%H.7GriJV>6a8K^_g++B\K%pG-(nYY#Hq@e/>oSRa?M-5Rj]S2*VCf/oBh859u!OrW?g:3@+~>endstream
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.276 841.890] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 7 0 R >>
 endobj
 xref
-0 12
+0 9
 0000000000 65535 f 
-0000000061 00000 n 
-0000000112 00000 n 
-0000000219 00000 n 
-0000000327 00000 n 
-0000000436 00000 n 
-0000000640 00000 n 
-0000000844 00000 n 
-0000000912 00000 n 
-0000001220 00000 n 
-0000001285 00000 n 
-0000003818 00000 n 
+0000000016 00000 n 
+0000000065 00000 n 
+0000000128 00000 n 
+0000000198 00000 n 
+0000000273 00000 n 
+0000006288 00000 n 
+0000006432 00000 n 
+0000011642 00000 n 
 trailer
-<<
-/ID 
-[<3fb0ed3e90e917b3b6b36389616e04fd><3fb0ed3e90e917b3b6b36389616e04fd>]
-% ReportLab generated PDF document -- digest (opensource)
-
-/Info 8 0 R
-/Root 7 0 R
-/Size 12
->>
+<< /Size 9 /Root 1 0 R >>
 startxref
-5605
+11786
 %%EOF

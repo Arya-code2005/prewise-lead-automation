@@ -86,6 +86,18 @@ Separate fresh deterministic audits passed replay/identity cases DUP-01 through 
 
 The missing-budget HOT rule allows confirmed authority instead of explicit budget, and uncertain leads remain visible through clarification/review. Those mechanisms aim to preserve HOT capture. Measured recall of 62.5% falls short of the proposed 90% target. V2 has slightly higher extraction match and routing in the limited paired set, while v1 has better classification coverage and accuracy. The evidence supports retaining the existing v1 default pending a complete comparison.
 
+### Case-level failure examples from the retained corrected run
+
+| Case | Expected behavior | Actual behavior | Root cause | Business impact | Proposed improvement |
+| --- | --- | --- | --- | --- | --- |
+| HOT-01 (v1) | HOT, expected score 9 | Qualification was schema-valid; score 9 but classification WARM and route FOLLOW_UP. Extracted need was "6-page website for our clinic with appointment enquiries". | The deterministic actionable-need vocabulary did not recognize this concrete website phrase as a 3-point need. This is a scoring-rule coverage miss, not a missing extraction. | A labeled high-priority inquiry receives the lower-priority follow-up route in this prototype. | Review this phrase on a separate development set, then add generalizable scoring examples only if policy owners approve; do not tune against frozen labels. |
+| HOT-04 (v1) | HOT, expected score 9 | Qualification was schema-valid; score 8 but WARM. The extracted need was "SEO fixes for 40 product pages". | The current action-term matcher does not recognize "fixes" as an actionable need term, so the need factor was 2/3. | Same HOT-to-WARM downgrade risk. | Evaluate a broader service taxonomy and test held-out phrasing before changing the rubric. |
+| HOT-07 (v1) | HOT, expected score 9 | Qualification was schema-valid; score 9 but WARM. The extracted need included "rebranding, brand strategy, and new visual identity". | The current term matcher recognizes `rebrand` but not the inflected `rebranding` token at its word boundary; the need factor stayed below 3. | Same HOT-to-WARM downgrade risk despite evidence-supported extraction. | Add morphology-aware, service-reviewed examples to a separate validation set if approved. |
+| WARM-01 (v1) | WARM, expected range 4–5 | Valid extraction, but no numeric class was produced; workflow remained `CLARIFICATION_REQUIRED` for budget and authority. | Evaluation label describes a final class while the workflow intentionally waits for missing critical facts. | Classification accuracy counts this as a missing prediction; a lead can remain in clarification until reply or operator expiry. | Compare equivalent workflow stages and report post-expiry outcomes separately; retain conservative clarification behavior. |
+| WARM-06 (v2) | WARM, expected range 4–5 | One provider request received HTTP 429; no valid extraction or classification was produced. | Provider quota/rate-limit response. The response supplied no retry delay and the runner stopped safely. | Incomplete live coverage; not an extraction-quality result. | Resume only after provider availability is checked, keeping the existing ledger and run evidence. |
+
+These examples are limited to the retained outputs and benchmark annotations. The three HOT misses show deterministic scoring vocabulary gaps where a usable extraction existed. The WARM example is workflow-stage/annotation timing, and the v2 rate limit is provider availability. They must not be combined as a single model-accuracy failure mode.
+
 ## Reproduction and evidence preservation
 
 Run from the repository root using Python 3.11/3.12. The original laptop uses `.venv`; the local continuation uses `.venv-local`.
@@ -95,6 +107,14 @@ Run from the repository root using Python 3.11/3.12. The original laptop uses `.
 .\.venv\Scripts\python.exe -m evaluation.runner --prompt both --provider fake --model fake --output-dir evaluation/results/offline_local --preflight-attempts 0
 # Live resume only after checking quota availability
 .\.venv\Scripts\python.exe -m evaluation.runner --prompt both --provider gemini --model gemini-3.5-flash-lite --resume --output-dir evaluation/results/continuation_dec18_live --request-budget 150 --preflight-attempts 0
+```
+
+To regenerate the report without changing retained evidence, copy the run into a new temporary directory first. Reporting also writes comparison artifacts beside its input.
+
+```powershell
+$Copy = Join-Path $env:TEMP ('prewise-report-' + [guid]::NewGuid())
+Copy-Item -Recurse evaluation\results\continuation_dec18_live $Copy
+.\.venv\Scripts\python.exe -c "import sys; from pathlib import Path; from evaluation.reporting import write_markdown; p=Path(sys.argv[1]); write_markdown(p,p/'evaluation_report.md')" $Copy
 ```
 
 Historical root artifacts and the earlier Step 15C pilot remain preserved at their original paths. The shared request ledger has advanced. Current evidence is under `continuation_dec18_live`, `continuation_dec18_offline` and `continuation_dec18_fake`. Full live coverage, COLD live performance and a definitive prompt winner remain unresolved.

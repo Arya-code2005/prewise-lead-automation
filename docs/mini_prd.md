@@ -12,6 +12,10 @@ Sales staff need clear qualification evidence and a next action. Marketing staff
 
 The goals are faster first response, fewer missed commercial inquiries, consistent decisions and a reviewable action history. Synthetic tests measure workflow correctness. Production conversion and staff time savings require a real deployment and user observation.
 
+## Non-goals
+
+This prototype does not provide authenticated Instagram ingestion, a production CRM integration, real customer messaging, real calendar availability or bookings, autonomous pricing, or a production service-level guarantee. The browser demonstration uses synthetic input, `FakeLLMClient`, simulated messaging, and simulated calendar actions.
+
 ## Workflow and requirements
 
 1. Accept Instagram-style and website-style payloads, validate them and normalize to a shared domain model. Persist an event receipt before processing. HTTP capture is followed by explicit service or CLI execution.
@@ -29,12 +33,16 @@ Run locally with Python and SQLite and support an offline fake provider. Credent
 
 ## Success measures and acceptance
 
+Targets below are proposed product acceptance measures, not measured production outcomes. The current live model comparison is incomplete and is not evidence of business conversion or response-time performance.
+
 | Measure | Definition or prototype acceptance |
 | --- | --- |
 | Speed to lead | Receive-to-first-action duration, including clarification where applicable. Production target requires a staffed operating schedule. |
 | HOT capture | HOT recall on the frozen labeled set, with missing predictions counted and coverage disclosed. Proposed target is at least 90%. |
 | Routing | Correct route divided by applicable cases. Proposed target is at least 95%. |
+| Consultation conversion | Completed consultations divided by eligible HOT leads offered a consultation. Proposed target is set after a staffed pilot; no prototype conversion result is available. |
 | Safety | Zero observed outreach after opt-out and correct sensitive-case handover in regression cases. |
+| Unsafe automation | Actions taken when policy requires opt-out or human review. Proposed target is zero in audited safety cases; this is a test target, not a production rate. |
 | Deduplication | Replays reuse records and actions. Cross-channel exact matches avoid duplicate CRM leads. |
 | Handover acceptance | Accepted review cases divided by assigned cases, measurable only with real operator outcomes. |
 

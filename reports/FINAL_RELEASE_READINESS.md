@@ -1,17 +1,23 @@
 # Final release readiness review
 
 **Review date:** 18 December 2026  
-**Repository checkpoint:** `main` at `efb1e04`; no remote configured  
+**Base checkpoint:** `efb1e04`; current observed HEAD is `main` at `5c6978c`; `origin` is configured and local `main` tracks `origin/main`
 **Review scope:** local QA, browser demo, evaluation evidence, security scan, and publication preparation. No feature or production-workflow changes were made. One local-demo API error mapping and its regression test were added.
 
 ## Readiness summary
 
-Local verification is ready for candidate review. The worktree is still uncommitted and unstaged. Public publication and assignment submission are not complete. The known P2 SQLite booking race remains open, and the browser walkthrough found one P3 simulated-confirmation display issue. Neither caused a duplicate persisted booking in the reproduced race or corrupted the selected slot.
+Local verification is ready for candidate review. Git now records HEAD `5c6978c` (`feat: complete lead evaluation, interactive demo UI, safety fixes and release verification`); this commit appeared during the review, and I did not invoke a commit command. The index has three staged documentation paths; the working tree has four modified documentation paths, with `reports/FINAL_RELEASE_READINESS.md` present in both staged and unstaged diffs. `origin` points to `https://github.com/Arya-code2005/prewise-lead-automation.git`; local `origin/main` matches HEAD, but the remote server and visibility were not queried. Public publication state is therefore not verified; assignment submission is incomplete. The P2 SQLite race is contained by a sanitized conflict response, and the browser walkthrough found one P3 simulated-confirmation display issue.
+
+## Files changed during this review
+
+- `app/demo_ui.py`: translate SQLAlchemy operational errors during the local demo booking request to a sanitized HTTP 503 with a persisted-status check instruction.
+- `tests/integration/test_browser_demo.py`: injected-lock regression verifies HTTP 503, no exception/credential text, and no booking created by the failed attempt.
+- `docs/bug_status.md`, `docs/known_issues.md`, `docs/agent_handoff.md`, `docs/final_submission_checklist.md`, `docs/project_status.md`, `docs/demo_script.md`, and this report: record current verification, observed P3 display issue, P2 concurrency mitigation, and candidate actions.
 
 ## Findings
 
 - **P0/P1:** None confirmed.
-- **P2, DEMO-001:** Two simultaneous booking requests against file-backed SQLite can cause a lock error. The controlled prior reproduction returned one HTTP 200 and one raw `OperationalError`, while leaving one booking and confirmation and ending `BOOKED`. A bounded retry of the whole handler is unsafe because the reservation is committed before the calendar operation and final persistence; retrying could repeat work after an uncertain commit. The local demo API now maps SQLAlchemy `OperationalError` to a sanitized HTTP 503 instructing the caller to check persisted booking status before retrying. Failure injection verifies the response and that the injected failure creates no booking. This contains the exception but does not eliminate SQLite contention or guarantee the concurrent request succeeds; keep the P2 limitation open.
+- **P2, DEMO-001:** Two simultaneous booking requests against file-backed SQLite can contend. A bounded retry of the whole handler is unsafe because the reservation is committed before the calendar operation and final persistence; retrying could repeat work after an uncertain commit. The local demo API now maps SQLAlchemy `OperationalError` to a sanitized HTTP 503 instructing the caller to check persisted booking status before retrying. Failure injection verifies the response and that the injected failure creates no booking. A synchronized two-session file-backed race after this change returned HTTP 200 `BOOKED` to one caller and HTTP 503 to the other, with exactly one booking, one confirmation, and `BOOKED` status. This controls the conflict without eliminating SQLite contention; the second caller must check state and retry if needed, so retain it as a P2 concurrency limitation.
 - **P3, DEMO-003:** Browser booking details displayed the selected slot as `2027-01-05T14:00:00+00:00`, while the separate simulated confirmation sentence showed the time as `[REDACTED_PHONE]:00 UTC`. The persisted booking reference, `BOOKED` status, selected slot, and repeat identity were correct. The shared privacy redactor was not weakened to change this display.
 - **Fixed, DEMO-002:** The browser now shows the adversarial/opt-out safety result and skipped later stages instead of `undefined` or misleading pending stages. The visual walkthrough confirmed both paths.
 
@@ -73,12 +79,12 @@ The scanner is pattern-based, not proof of exhaustive secret removal or anonymiz
 
 ## Git and privacy review
 
-- Branch `main`, HEAD `efb1e04`, no remote configured.
-- No files staged. Working tree has uncommitted changes from the prior transfer, evaluation, documentation, and demo work, plus the booking-error response, regression test, and release-review documentation updates in this checkpoint.
+- Branch `main`, HEAD `5c6978c` (`feat: complete lead evaluation, interactive demo UI, safety fixes and release verification`); `origin` is configured and local `main` tracks `origin/main`. The commit appeared during this review; I issued no commit, remote-add, or push command. The remote server was not queried.
+- Current index has three staged documentation paths (`docs/bug_status.md`, `docs/known_issues.md`, and `reports/FINAL_RELEASE_READINESS.md`); working-tree changes remain in `docs/agent_handoff.md`, `docs/final_submission_checklist.md`, `docs/project_status.md`, and `reports/FINAL_RELEASE_READINESS.md`. No commit was made by this reviewer.
 - No `.env`, API key, local database, virtual environment, transfer ZIP, or backup folder is in the reviewed candidate staging groups.
-- Five proposed commit groups and explicit PowerShell staging/commit commands are in [the submission checklist](../docs/final_submission_checklist.md). They are proposed organization of the current tree, not a claim about historical commit order. The commands have not been executed.
-- The five groups contain unique existing files and cover the changed/untracked worktree, including the local-demo API guard and regression test; no private paths are included. Review all staged diffs again before candidate commit.
-- No commit, push, GitHub publication, live Gemini request, or official submission was performed.
+- The earlier five-group PowerShell staging plan is in [the submission checklist](../docs/final_submission_checklist.md). HEAD now contains the 167-file project checkpoint as one commit, so those sequential group commands are historical suggestions and must not be replayed as-is. No implementation history was reconstructed or rewritten.
+- Private files remain excluded; the observed commit contains no tracked `.env`, environments, databases, transfer archive, or backups. Review the current staged/unstaged documentation diffs before any future checkpoint.
+- The local history contains the observed commit `5c6978c`; I did not issue a commit or push command. No push, GitHub publication check, live Gemini request, or official submission was performed by this reviewer. Local `origin/main` matches HEAD, but that alone does not verify server visibility.
 
 ## Deliverables and manual actions
 

@@ -12,3 +12,6 @@ app/services/routing.py text eol=lf
 app/services/automation_workflow.py text eol=lf
 app/services/safety_actions.py text eol=lf
 app/services/action_orchestration.py text eol=lf
+
+# Generated PDFs are binary deliverables; do not apply text newline conversion.
+docs/*.pdf binary
